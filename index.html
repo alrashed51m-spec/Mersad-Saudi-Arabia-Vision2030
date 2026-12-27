@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="intro-active">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-title" content="MERSAD">
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <noscript><style>#introSplash { display: none !important; } html.intro-active { background: none !important; }</style></noscript>
+    <title>مرصاد | MERSAD - منصة الكشف الذكي عن تسريبات المياه</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
+    <style>
+        :root {
+            --bg-dark: #0d1117;
+            --card-bg: rgba(22, 27, 34, 0.85);
+            --accent-blue: #00d2ff;
+            --accent-purple: #7928ca;
+            --accent-green: #00e676;
+            --text-main: #f0f6fc;
+            --text-sub: #8b949e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(121, 40, 202, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 210, 255, 0.15) 0%, transparent 40%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-contact-bar {
+            background: linear-gradient(90deg, rgba(121, 40, 202, 0.3), rgba(0, 210, 255, 0.3));
+            padding: 0.5rem 1rem;
+            display: flex; justify-content: center; align-items: center; gap: 1.5rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+        }
+        .contact-item { display: flex; align-items: center; gap: 0.5rem; color: #fff; text-decoration: none; }
+        .contact-item i { color: var(--accent-blue); }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(13, 17, 23, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky; top: 0; z-index: 1000;
+            gap: 0.75rem;
+        }
+        .saif-badge { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.05); padding: 0.4rem 0.8rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
+        .saif-logo-img { height: 32px; object-fit: contain; }
+        .saif-text { display: flex; flex-direction: column; align-items: flex-start; }
+        .saif-text .title { font-weight: 700; font-size: 0.85rem; color: #fff; }
+        .saif-text .sub { font-size: 0.65rem; color: var(--accent-blue); }
+        .app-brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-avatar-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue); box-shadow: 0 0 15px rgba(0, 210, 255, 0.5); }
+        .brand-titles h1 { font-size: 1.3rem; font-weight: 800; background: linear-gradient(90deg, #fff, var(--accent-blue)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-titles span { font-size: 0.65rem; color: var(--text-sub); letter-spacing: 1px; display: block; }
+        .header-actions { display: flex; align-items: center; gap: 0.6rem; }
+        .logout-btn { display: none; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: var(--text-sub); font-size: 0.75rem; padding: 0.4rem 0.7rem; border-radius: 10px; cursor: pointer; }
+
+        .container {
+            max-width: 1400px; margin: 1.5rem auto; padding: 0 1rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; flex: 1; width: 100%;
+        }
+        @media (max-width: 992px) { .container { grid-template-columns: 1fr; margin: 1rem auto; } }
+
+        .card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; width: 100%; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; }
+        .card-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-blue); }
+
+        .how-to-video-wrap { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; }
+        .how-to-video-wrap video { display: block; width: 100%; max-height: 260px; }
+        .how-to-video-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--accent-blue); font-weight: 700; margin-bottom: 0.5rem; }
+
+        .report-form { display: flex; flex-direction: column; gap: 0.8rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+        .form-group label { font-size: 0.85rem; color: var(--text-sub); }
+
+        .form-input, .form-select {
+            background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.7rem 1rem; border-radius: 10px; color: #fff; outline: none;
+            font-size: 1rem; width: 100%; min-height: 44px;
+        }
+        .form-input.invalid, .form-select.invalid { border-color: #f44336; }
+        .form-select option { background: #161b22; color: #fff; }
+
+        /* 10%-100% severity scale (restored) */
+        .leak-scale-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 0.3rem; }
+        @media (min-width: 600px) { .leak-scale-buttons { grid-template-columns: repeat(10, 1fr); } }
+        .scale-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main); padding: 0.6rem 0; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s ease; min-height: 44px;
+        }
+        .scale-btn:hover, .scale-btn.active { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-color: transparent; box-shadow: 0 0 10px rgba(0, 210, 255, 0.4); }
+        .scale-indicator-box { padding: 0.8rem 1rem; border-radius: 12px; font-weight: bold; text-align: center; font-size: 0.9rem; transition: all 0.3s ease; color: var(--text-sub); background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.15); }
+        .lvl-10, .lvl-20 { background: #00e676; color: #000; border-style: solid; }
+        .lvl-30, .lvl-40 { background: #8bc34a; color: #000; border-style: solid; }
+        .lvl-50, .lvl-60 { background: #ffeb3b; color: #000; border-style: solid; }
+        .lvl-70, .lvl-80 { background: #ff9800; color: #fff; border-style: solid; }
+        .lvl-90, .lvl-100 { background: #f44336; color: #fff; border-style: solid; }
+        .lvl-100 { animation: flash 1s infinite alternate; }
+        @keyframes flash { from { opacity: 1; } to { opacity: 0.75; } }
+
+        .form-errors { display: none; background: rgba(244, 67, 54, 0.1); border: 1px solid #f44336; border-radius: 10px; padding: 0.7rem 1rem; font-size: 0.82rem; color: #ffb4ad; }
+        .form-errors.show { display: block; }
+        .form-errors ul { padding-inline-start: 1.2rem; margin-top: 0.2rem; }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff; border: none;
+            padding: 0.9rem; border-radius: 10px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1rem; min-height: 46px;
+        }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.7rem; border-radius: 10px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.85rem; min-height: 44px;
+        }
+
+        .thank-you-msg { display: none; background: rgba(0, 230, 118, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green); padding: 0.8rem 1rem; border-radius: 12px; text-align: center; font-size: 0.95rem; font-weight: 700; }
+
+        .image-preview-box { display: none; align-items: center; gap: 0.6rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.5rem; }
+        .image-preview-box.show { display: flex; }
+        .image-preview-box img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+        .image-preview-box .meta { font-size: 0.75rem; color: var(--text-sub); }
+
+        .chat-messages { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.8rem; border-radius: 12px; background: rgba(0, 0, 0, 0.2); }
+        .message { display: flex; gap: 0.75rem; max-width: 90%; }
+        .message.bot { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        .message-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; }
+        .message.bot .message-avatar { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+        .message-content { background: rgba(255, 255, 255, 0.05); padding: 0.6rem 0.9rem; border-radius: 12px; font-size: 0.85rem; line-height: 1.4; white-space: pre-line; }
+        .message.user .message-content { background: rgba(0, 210, 255, 0.15); }
+        .message-content .disclaimer { display: block; margin-top: 0.4rem; font-size: 0.72rem; color: var(--text-sub); }
+        .quick-prompts { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; }
+        .quick-prompts::-webkit-scrollbar { height: 4px; }
+        .quick-prompts::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+        .quick-prompt-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-main); border-radius: 20px; padding: 0.45rem 0.9rem; font-size: 0.78rem;
+            white-space: nowrap; cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;
+        }
+        .quick-prompt-btn:hover { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-color: transparent; }
+        .chat-input-area { display: flex; gap: 0.5rem; }
+        .chat-input { flex: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.7rem 1rem; border-radius: 10px; color: #fff; outline: none; font-size: 1rem; min-height: 44px; }
+        .send-btn { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border: none; width: 44px; height: 44px; border-radius: 10px; color: #fff; cursor: pointer; flex-shrink: 0; }
+
+        .map-responsive-wrapper { position: relative; width: 100%; height: 350px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); }
+        @media (min-width: 993px) { .map-responsive-wrapper { height: 100%; min-height: 500px; } }
+        #leafletMap { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.2); touch-action: none; }
+
+        .map-fallback { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 0.7rem; text-align: center; padding: 1.2rem; background: rgba(13, 17, 23, 0.97); }
+        .map-fallback p { font-size: 0.85rem; color: var(--text-sub); line-height: 1.5; }
+        .map-fallback .manual-coords { display: flex; gap: 0.5rem; width: 100%; max-width: 320px; }
+
+        .map-controls { display: flex; flex-direction: column; gap: 0.6rem; }
+
+        .location-status { border-radius: 10px; padding: 0.6rem 1rem; font-size: 0.82rem; text-align: center; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: var(--text-sub); }
+        .location-status.src-gps { color: var(--accent-green); border-color: rgba(0,230,118,0.4); }
+        .location-status.src-manual { color: var(--accent-blue); border-color: rgba(0,210,255,0.4); }
+        .location-status.src-error { color: #ffb4ad; border-color: #f44336; background: rgba(244,67,54,0.08); }
+        .location-status.src-pending { color: #ffeb3b; border-color: rgba(255,235,59,0.4); }
+        .location-retry-row { display: none; gap: 0.5rem; }
+        .location-retry-row.show { display: grid; grid-template-columns: 1fr 1fr; }
+
+        .map-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+        .map-actions-row .btn-submit { font-size: 0.85rem; padding: 0.7rem; }
+
+        footer { text-align: center; padding: 2rem 1rem; background: rgba(13, 17, 23, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: auto; }
+        .vision-text { color: var(--accent-blue); font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; }
+        .credits-container { display: flex; flex-direction: column; gap: 0.8rem; align-items: center; }
+        .founder-badge { background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(0, 210, 255, 0.3)); border: 1px solid var(--accent-blue); color: #fff; padding: 0.5rem 1.2rem; border-radius: 20px; font-size: 0.95rem; font-weight: 700; }
+        .assistants-title { font-size: 0.85rem; color: var(--text-sub); margin-top: 0.3rem; }
+        .assistants-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+        .assistant-badge { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-main); padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.85rem; }
+        .copyright { margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-sub); }
+
+        header.logo-header { direction: ltr; justify-content: space-between; align-items: center; }
+        .hdr-logo { background: #fff; border-radius: 12px; padding: 0.3rem 0.8rem; display: flex; align-items: center; justify-content: center; }
+        .hdr-logo img { display: block; width: auto; object-fit: contain; }
+        .hdr-side img { height: 48px; }
+        .hdr-center { position: absolute; left: 50%; transform: translateX(-50%); padding: 0.2rem 0.8rem; }
+        .hdr-center img { height: 76px; }
+        header.logo-header { min-height: 96px; }
+        @media (max-width: 600px) { .hdr-side img { height: 32px; } .hdr-center img { height: 52px; } .hdr-logo { padding: 0.2rem 0.4rem; } header.logo-header { padding: 0.6rem 0.8rem; } }
+        .container > * { min-width: 0; }
+        .app-hidden { display: none !important; }
+        .auth-resend-note { font-size: 0.72rem; color: var(--text-sub); text-align: center; }
+    </style>
+
+    <style id="intro-styles">
+        /* Intro splash: presentational only. The app is fully laid out (and initializes) underneath;
+           this opaque fixed layer just sits on top of it until the video ends or a fallback fires. */
+        html.intro-active { background: #fcfcf9; } /* tints only the page canvas during the intro (matches the video's first frame) */
+        #introSplash {
+            position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999;
+            overflow: hidden;
+            background: #fcfcf9;
+            opacity: 1; visibility: visible;
+            transition: opacity 450ms ease, visibility 0s linear 450ms;
+            touch-action: none; overscroll-behavior: none;
+            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+            /* CSS-only last resort: if the controller script never runs, the splash still clears itself. */
+            animation: introFailsafe 0s linear 14s forwards;
+        }
+        #introSplash.intro-exit { opacity: 0; visibility: hidden; pointer-events: none; }
+        @keyframes introFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+        #introAmbient { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+        /* The source video is 1978x1080 (near-identical ratio to the previous 1408x768 asset), so it is never
+           cropped vertically. Height fills the screen; width is capped at 1/0.56 of the screen width, i.e. on narrow
+           portrait screens the central 56% of the picture is shown (logo fully visible) and the leftover top/bottom
+           bands are filled by the matching ambient canvas instead of black/white bars. Aspect ratio is never altered. */
+        #introSplash .intro-video {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: block; height: 100%; width: auto; aspect-ratio: 1978 / 1080;
+            max-width: 178.5714%;
+            object-fit: contain; background: transparent; pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) { #introSplash { transition: none; } }
+    
+.nabdh-sources{display:flex;flex-direction:column;gap:5px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(100,140,160,.25);font-size:.82rem}.nabdh-sources a{color:#1687b9;text-decoration:underline;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+    <!-- MERSAD intro splash — first element in <body> so the app can never paint before it -->
+    <div id="introSplash" aria-hidden="true">
+        <canvas id="introAmbient"></canvas>
+        <video id="introVideo" class="intro-video"
+               src="assets/mersad-intro.mp4" poster="assets/mersad-intro-poster.jpg"
+               muted autoplay playsinline webkit-playsinline preload="auto"
+               disablepictureinpicture disableremoteplayback
+               controlslist="nodownload noplaybackrate noremoteplayback nofullscreen"
+               tabindex="-1"></video>
+    </div>
+    <script>
+    /* Intro controller. Purely visual: it never touches auth, OTP, GPS, the map, the report form or any backend.
+       Every path ends in finish(), which fades the splash out and removes it from the DOM, so it can never trap
+       the user: video ended / video error / autoplay refused / never started / stalled / max duration exceeded. */
+    (function () {
+        'use strict';
+        var splash = document.getElementById('introSplash');
+        if (!splash) return;
+        var video = document.getElementById('introVideo');
+        var canvas = document.getElementById('introAmbient');
+        var root = document.documentElement;
+
+        var FADE_MS = 450;
+        var START_TIMEOUT_MS = 4000;  // 'playing' never fired (slow network, unsupported codec, background tab...)
+        var END_GRACE_MS = 1500;      // playback started but 'ended' never fired: duration + this
+        var STALL_MS = 3000;          // buffering stall mid-playback
+        var BLOCKED_HOLD_MS = 1200;   // autoplay refused: show the poster (first frame) briefly, then enter the app
+        var REDUCED_HOLD_MS = 800;    // prefers-reduced-motion: static poster only, no video
+
+        var finished = false, playingStarted = false;
+        var timers = [], startTimer = 0, stallTimer = 0, rafId = 0;
+        var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+
+        function cleanup() {
+            try { video.pause(); } catch (e) {}
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+        }
+
+        function finish(reason) {
+            if (finished) return;
+            finished = true;
+            for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+            timers = [];
+            if (rafId) cancelAnimationFrame(rafId);
+            splash.setAttribute('data-intro-exit', reason);
+            root.classList.remove('intro-active');
+            if (reduced) { cleanup(); return; }
+            splash.classList.add('intro-exit');            // fade out; pointer-events are released immediately
+            var removed = false;
+            var remove = function () { if (!removed) { removed = true; cleanup(); } };
+            splash.addEventListener('transitionend', function (e) { if (e.target === splash && e.propertyName === 'opacity') remove(); });
+            setTimeout(remove, FADE_MS + 100);              // guaranteed removal even if transitionend never fires
+        }
+
+        /* Ambient fill: paints the video's own edge pixels into the bands the (never-stretched) video leaves uncovered,
+           so the letterbox blends with the picture at every moment (white -> dark -> blue) instead of a fixed colour. */
+        var ctx = null, CW = 6, CH = 12;
+        try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
+        function sizeCanvas() {
+            // deliberately tiny: it is stretched up with smoothing, which turns the edge colours into a soft gradient
+            var w = splash.clientWidth || window.innerWidth || 1, h = splash.clientHeight || window.innerHeight || 1;
+            CW = 6; CH = Math.max(6, Math.min(32, Math.round(6 * h / w)));
+            canvas.width = CW; canvas.height = CH;
+        }
+        function paintAmbient() {
+            if (!ctx || video.readyState < 2 || !video.videoWidth) return;
+            var vw = video.videoWidth, vh = video.videoHeight;
+            var sr = splash.getBoundingClientRect(), br = video.getBoundingClientRect();
+            if (!sr.width || !sr.height) return;
+            var cw = Math.min(br.width, br.height * vw / vh), chh = cw * vh / vw;     // picture rect inside the video box
+            var kx = CW / sr.width, ky = CH / sr.height;
+            var dx = (br.left - sr.left + br.width / 2 - cw / 2) * kx, dy = (br.top - sr.top + br.height / 2 - chh / 2) * ky;
+            var dw = cw * kx, dh = chh * ky;
+            ctx.imageSmoothingEnabled = true;
+            if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+            // Edge rows/columns of the video, averaged down to a handful of canvas pixels and stretched across the
+            // uncovered bands. (Mirroring the picture instead would duplicate the logo, so we only carry its edge colours.)
+            if (dy > 0.02) {                                                   // top / bottom bands (portrait screens)
+                ctx.drawImage(video, 0, 0, vw, 2, dx, 0, dw, dy + 1);
+                ctx.drawImage(video, 0, vh - 2, vw, 2, dx, dy + dh - 1, dw, CH - (dy + dh) + 1);
+            }
+            if (dx > 0.02) {                                                   // left / right pillars (wide/landscape screens)
+                ctx.drawImage(video, 0, 0, 2, vh, 0, dy, dx + 1, dh);
+                ctx.drawImage(video, vw - 2, 0, 2, vh, dx + dw - 1, dy, CW - (dx + dw) + 1, dh);
+            }
+        }
+        function tick() {
+            if (finished) return;
+            try { paintAmbient(); } catch (e) { ctx = null; }   // ambient is decoration; never let it break the intro
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function onBlocked() {
+            if (finished || playingStarted) return;
+            clearTimeout(startTimer);
+            later(function () { finish('autoplay-blocked'); }, BLOCKED_HOLD_MS);
+        }
+        function onPlaying() {
+            if (finished) return;
+            clearTimeout(startTimer); clearTimeout(stallTimer);
+            if (playingStarted) return;
+            playingStarted = true;
+            var dur = (isFinite(video.duration) && video.duration > 0) ? video.duration : 6;
+            later(function () { finish('max-duration'); }, Math.max(0, dur - video.currentTime) * 1000 + END_GRACE_MS);
+            rafId = requestAnimationFrame(tick);
+        }
+        function onWaiting() {
+            if (finished || !playingStarted) return;
+            clearTimeout(stallTimer);
+            stallTimer = later(function () { finish('stalled'); }, STALL_MS);
+        }
+
+        try {
+            sizeCanvas();
+            window.addEventListener('resize', sizeCanvas);
+            // keep page scroll from moving under the splash (touch scrolling is already blocked via touch-action)
+            splash.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+
+            if (reduced) {
+                video.removeAttribute('autoplay'); video.preload = 'none';
+                later(function () { finish('reduced-motion'); }, REDUCED_HOLD_MS);
+            } else {
+                video.muted = true; video.defaultMuted = true; video.playsInline = true;
+                video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+                video.addEventListener('playing', onPlaying);
+                video.addEventListener('timeupdate', function () { clearTimeout(stallTimer); });
+                video.addEventListener('waiting', onWaiting);
+                video.addEventListener('ended', function () { finish('ended'); });
+                video.addEventListener('error', function () { finish('video-error'); });
+                startTimer = later(function () { finish('startup-timeout'); }, START_TIMEOUT_MS);
+                var p = video.play();
+                if (p && typeof p.then === 'function') p.then(null, onBlocked);
+            }
+        } catch (e) {
+            finish('init-error');
+        }
+    })();
+    </script>
+
+    <div id="appRoot">
+
+    <div class="top-contact-bar">
+        <div class="contact-item"><i class="fa-solid fa-headset"></i><span>تواصل معنا المباشر:</span></div>
+        <a href="mailto:alrashed51.m@gmail.com" class="contact-item"><i class="fa-solid fa-envelope"></i><span>alrashed51.m@gmail.com</span></a>
+    </div>
+
+    <header class="logo-header">
+        <a class="hdr-logo hdr-side" href="#" tabindex="-1"><img src="assets/logo-mewa.png" alt="وزارة البيئة والمياه والزراعة"></a>
+        <div class="hdr-logo hdr-center"><img src="assets/logo-mersad.png" alt="مرصاد MERSAD"></div>
+        <a class="hdr-logo hdr-side" href="#" tabindex="-1"><img src="assets/logo-nwc.png" alt="شركة المياه الوطنية"></a>
+    </header>
+
+    <div class="container">
+
+        <!-- Left Panel: Report Form + Nabad -->
+        <div class="card">
+            <div>
+                <div class="how-to-video-label"><i class="fa-solid fa-circle-play"></i><span>شاهد: كيف ترسل بلاغك بشكل صحيح</span></div>
+                <div class="how-to-video-wrap">
+                    <iframe src="https://www.youtube.com/embed/JwIM3yJ0Pw8" title="How to report" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-file-pen"></i><span>نموذج الإبلاغ عن تسريب المياه</span></div>
+            </div>
+
+            <div class="report-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الاسم الكامل:</label>
+                        <input type="text" id="user-name" class="form-input" placeholder="ادخل اسمك هنا...">
+                    </div>
+                    <div class="form-group">
+                        <label>المنطقة / المدينة:</label>
+                        <input type="text" id="user-region" class="form-input" placeholder="مثال: الرياض، الدمام، مكة...">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>مكان تسريب المياه بالتحديد:</label>
+                        <select id="leak-place" class="form-select">
+                            <option value="" disabled selected>اختر مكان التسريب...</option>
+                            <option value="الأنابيب والشبكة الخارجية">الأنابيب والشبكة الخارجية</option>
+                            <option value="الخزان العلوي أو السفلي">الخزان العلوي أو السفلي</option>
+                            <option value="المطبخ أو دورات المياه">المطبخ أو دورات المياه</option>
+                            <option value="عدّاد المياه الرئيسي">عدّاد المياه الرئيسي</option>
+                            <option value="تسريب أسفل المبنى / القبو">تسريب أسفل المبنى / القبو</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>رفع صورة تسريب المياه:</label>
+                        <input type="file" id="leak-image" class="form-input" accept="image/*">
+                    </div>
+                </div>
+                <div class="image-preview-box" id="imagePreviewBox">
+                    <img id="imagePreviewThumb" alt="">
+                    <div class="meta" id="imagePreviewMeta"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>تحديد درجة التسرب (من 10% إلى 100%):</label>
+                    <div class="leak-scale-buttons" id="leakScaleButtons"></div>
+                </div>
+                <div class="scale-indicator-box" id="scale-indicator">لم يتم تحديد درجة التسرب بعد</div>
+
+                <div class="form-errors" id="formErrors"></div>
+
+                <button class="btn-submit" id="submitBtn" onclick="Submission.submitReport()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>إرسال البلاغ وتحليله فوريًا</span>
+                </button>
+            </div>
+
+            <div id="thank-you-message" class="thank-you-msg">شكرًا لمساهمتك لرؤية وطنك بشكل جميل ❤️🌹</div>
+
+            <div class="card-header" style="margin-top:0.5rem; padding-bottom:0.4rem;">
+                <div class="card-title" style="font-size: 1rem;"><i class="fa-solid fa-comments"></i><span>المحادثة التفاعلية مع ( نَبْضْ )</span></div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-avatar"><i class="fa-solid fa-brain"></i></div>
+                    <div class="message-content">أهلاً بك! أنا <strong>"نَبْضْ"</strong> مساعد مرصاد لتسريبات المياه. أساعدك في إكمال بلاغك بدقة — اسألني عن أي شيء يخص التسريب، أو اكتب "ملخص البلاغ" في أي وقت لمراجعة بياناتك قبل الإرسال.</div>
+                </div>
+            </div>
+
+            <div class="quick-prompts" id="quickPrompts">
+                <button type="button" class="quick-prompt-btn" onclick="Nabad.ask('عندي تسرب مياه في الحمام، ماذا أفعل؟')">🚿 تسرب في الحمام</button>
+                <button type="button" class="quick-prompt-btn" onclick="Nabad.ask('الماء ينزل من سقف الغرفة')">🏠 تسرب من السقف</button>
+                <button type="button" class="quick-prompt-btn" onclick="Nabad.ask('فاتورة المياه ارتفعت فجأة')">💰 فاتورة مرتفعة</button>
+                <button type="button" class="quick-prompt-btn" onclick="Nabad.ask('المياه تغير لونها')">🧪 تغير لون المياه</button>
+                <button type="button" class="quick-prompt-btn" onclick="Nabad.ask('ما الإرشادات الأولية حتى يصل الفريق؟')">🆘 إرشادات أولية</button>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="تحدث مع 'نَبْضْ' عن أي شيء تخص المياه..." onkeypress="Nabad.handleKeyPress(event)">
+                <button class="send-btn" onclick="Nabad.sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Map -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-map-location-dot"></i><span>خريطة التتبع الميداني</span></div>
+            </div>
+
+            <div class="map-responsive-wrapper" id="mapWrapper">
+                <div id="leafletMap"></div>
+                <div class="map-fallback" id="mapFallback">
+                    <i class="fa-solid fa-map-location-dot" style="font-size:2rem; color:var(--accent-blue);"></i>
+                    <p>تعذّر تحميل الخريطة التفاعلية (تحقق من اتصال الإنترنت).<br>يمكنك تحديد موقع التسريب يدويًا بإدخال الإحداثيات:</p>
+                    <div class="manual-coords">
+                        <input type="number" step="any" id="manualLat" class="form-input" placeholder="خط العرض Lat">
+                        <input type="number" step="any" id="manualLng" class="form-input" placeholder="خط الطول Lng">
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="LocationController.applyManualCoordsFromFallback()"><i class="fa-solid fa-check"></i> تحديد الموقع يدويًا</button>
+                </div>
+            </div>
+
+            <div class="map-controls">
+                <button type="button" class="btn-submit" id="gpsBtn" onclick="LocationController.requestGPS()">
+                    <i class="fa-solid fa-location-crosshairs"></i><span>استخدم موقعي الحالي (GPS)</span>
+                </button>
+
+                <div class="location-status" id="locationStatus">لم يتم تحديد الموقع بعد — استخدم GPS أو اضغط على الخريطة</div>
+                <div class="location-retry-row" id="locationRetryRow">
+                    <button type="button" class="btn-secondary" onclick="LocationController.requestGPS()"><i class="fa-solid fa-rotate-right"></i> إعادة المحاولة بدقة عالية</button>
+                    <button type="button" class="btn-secondary" onclick="LocationController.requestGPSApprox()"><i class="fa-solid fa-location-dot"></i> محاولة بدقة تقريبية</button>
+                </div>
+
+                <div class="map-actions-row">
+                    <button type="button" class="btn-submit" onclick="LocationController.openInGoogleMaps()"><i class="fa-brands fa-google"></i><span>افتح في خرائط Google</span></button>
+                    <button type="button" class="btn-submit" id="btnAppleMaps" style="display:none;" onclick="LocationController.openInAppleMaps()"><i class="fa-brands fa-apple"></i><span>افتح في خرائط Apple</span></button>
+                </div>
+
+                <p style="font-size:0.75rem; color:var(--text-sub); text-align:center;">اضغط على الخريطة أو اسحب العلامة لتصحيح الموقع يدويًا.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="vision-text">حافظ على صورة المملكة في 2030 🇸🇦</div>
+        <div class="credits-container">
+            <div class="founder-badge">صاحب الفكرة والمصمم : حسن مرتضى الراشد</div>
+            <div class="assistants-title">المساعدين:</div>
+            <div class="assistants-list">
+                <span class="assistant-badge">خالد محمد الغامدي</span>
+                <span class="assistant-badge">قصي يحيى الفيفي</span>
+                <span class="assistant-badge">زهير عبد الله الغامدي</span>
+                <span class="assistant-badge">عبد الملك محمد الزهراني</span>
+                <span class="assistant-badge">مراد صالح الصالح</span>
+            </div>
+        </div>
+        <div class="copyright">منصة مرصاد (MERSAD) &copy; 2026 - مسابقة SAIF للابتكار والأمن التقني</div>
+    </footer>
+
+    </div><!-- /#appRoot -->
+
+    <script>
+    /* =====================================================================
+       CONFIG
+       ===================================================================== */
+    const CONFIG = {
+        ai: { backendUrl: null },
+        email: { backendUrl: null, fallbackAddress: 'alrashed51.m@gmail.com' },
+        otp: {
+            enabled: false,          // Sign-in handled by the parent app. Login-by-code is now required on entry. This calls /api/otp/* on worker.js —
+                                      // make sure the OTP_KV namespace id, RESEND_API_KEY and SESSION_SECRET are
+                                      // configured on the deployed Worker (see wrangler.toml) or requests will fail.
+            apiBase: '',             // same-origin: Worker serves both the static site and /api/otp/*
+            resendCooldownSeconds: 60
+        },
+        geo: {
+            highAccuracyTimeoutMs: 15000,
+            maximumAgeMs: 0,
+            approxTimeoutMs: 20000
+        },
+        image: {
+            maxSizeBytes: 8 * 1024 * 1024,
+            allowedTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+        },
+        defaultMapView: { lat: 26.4207, lng: 50.0888, zoom: 11 }
+    };
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    const AppState = {
+        location: { source: 'none', lat: null, lng: null, accuracy: null, timestamp: null },
+        severity: null, // { percent, category: { key, label } }
+        geoBusy: false,
+        leakImage: { file: null },
+        safetyFlag: false,
+        reportId: null
+    };
+
+    // Generates this report's tracking number the first time it's needed
+    // (either when Nabad prepares a summary or on submission) and keeps
+    // reusing the same one for the rest of the session, so the number
+    // shown in the chat, the thank-you message and the email all match.
+    function ensureReportId() {
+        if (!AppState.reportId) {
+            let digits = '';
+            const buf = new Uint32Array(3); crypto.getRandomValues(buf);
+            buf.forEach(n => digits += String(n % 10000).padStart(4, '0'));
+            AppState.reportId = `Mersad_${digits.slice(0, 10)}`;
+        }
+        return AppState.reportId;
+    }
+
+    function isIOSDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    </script>
+
+
+    <script>
+    /* =====================================================================
+       SEVERITY — restored 10%-100% scale, mapped internally to 5
+       descriptive categories. Severity = physical severity reported here.
+       Priority = operational response priority, intentionally left null
+       for later server-side calculation from multiple factors.
+       ===================================================================== */
+    const SEVERITY_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+    function categoryForPercent(pct) {
+        if (pct <= 20) return { key: 'very_minor', label: 'بسيط جداً' };
+        if (pct <= 40) return { key: 'minor', label: 'بسيط' };
+        if (pct <= 60) return { key: 'moderate', label: 'متوسط' };
+        if (pct <= 80) return { key: 'major', label: 'كبير' };
+        return { key: 'severe', label: 'شديد' };
+    }
+
+    const Severity = {
+        render() {
+            const grid = document.getElementById('leakScaleButtons');
+            grid.innerHTML = '';
+            // Rendered in this exact 10 -> 100 source order; the page's RTL
+            // direction places the first item (10%) on the right and the
+            // last item (100%) on the left, matching the required layout.
+            SEVERITY_PERCENTAGES.forEach(pct => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'scale-btn';
+                btn.textContent = pct + '%';
+                btn.onclick = () => Severity.select(pct);
+                grid.appendChild(btn);
+            });
+        },
+        select(pct) {
+            const category = categoryForPercent(pct);
+            AppState.severity = { percent: pct, category };
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === pct + '%');
+            });
+            const box = document.getElementById('scale-indicator');
+            box.className = 'scale-indicator-box lvl-' + pct;
+            box.textContent = `درجة التسرب المحددة: ${pct}% (${category.label})`;
+        },
+        currentLabel() {
+            if (!AppState.severity) return null;
+            return `${AppState.severity.percent}% (${AppState.severity.category.label})`;
+        }
+    };
+    Severity.render();
+    </script>
+
+    <script>
+    /* =====================================================================
+       LOCATION CONTROLLER / GPS
+       Fix for "works on laptop, fails on mobile with a permission error
+       even though permission is enabled": most real-world cases of this
+       are the mobile browser's PER-SITE permission having been denied at
+       some earlier point (separate from the OS-level location toggle the
+       user checked) and iOS/Android GPS cold-start genuinely needing more
+       time than desktop Wi-Fi based positioning. This version:
+         - keeps the exact required primary settings
+           (enableHighAccuracy:true, timeout:15000, maximumAge:0)
+         - uses the Permissions API (where supported) to give an accurate,
+           specific message instead of a generic one
+         - never touches AppState.location on any failure
+         - offers an explicit, separate lower-accuracy retry instead of
+           silently changing behavior
+       ===================================================================== */
+    let mersadMap = null;
+    let mersadMarker = null;
+    let mersadAccuracyCircle = null;
+    let mapTilesLoadedOk = false;
+    let fallbackShown = false;
+
+    function showMapFallback() {
+        if (fallbackShown) return;
+        fallbackShown = true;
+        document.getElementById('leafletMap').style.display = 'none';
+        document.getElementById('mapFallback').style.display = 'flex';
+    }
+
+    function buildLeakIcon(color) {
+        return L.divIcon({
+            className: 'mersad-pin',
+            html: '<svg width="30" height="42" viewBox="0 0 30 42" xmlns="http://www.w3.org/2000/svg">' +
+                  '<path d="M15 0C6.7 0 0 6.7 0 15c0 11 15 27 15 27s15-16 15-27C30 6.7 23.3 0 15 0z" fill="' + color + '" stroke="#0d1117" stroke-width="1.5"/>' +
+                  '<circle cx="15" cy="15" r="6" fill="#0d1117"/></svg>',
+            iconSize: [30, 42], iconAnchor: [15, 42], popupAnchor: [0, -38]
+        });
+    }
+
+    function initLeafletMap() {
+        if (typeof L === 'undefined') { showMapFallback(); return; }
+        try {
+            mersadMap = L.map('leafletMap', { attributionControl: true, scrollWheelZoom: false })
+                .setView([CONFIG.defaultMapView.lat, CONFIG.defaultMapView.lng], CONFIG.defaultMapView.zoom);
+
+            const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(mersadMap);
+            tileLayer.on('load', () => { mapTilesLoadedOk = true; });
+            tileLayer.on('tileerror', () => { if (!mapTilesLoadedOk) showMapFallback(); });
+
+            mersadMap.on('click', (e) => LocationController.setManual(e.latlng.lat, e.latlng.lng));
+        } catch (err) {
+            showMapFallback();
+            return;
+        }
+        setTimeout(() => { if (!mapTilesLoadedOk) showMapFallback(); }, 5000);
+    }
+
+    const LocationController = {
+        setManual(lat, lng) {
+            AppState.location = { source: 'manual', lat, lng, accuracy: null, timestamp: Date.now() };
+            this._placeMarker(lat, lng, '#00d2ff', null, true);
+            this._hideRetry();
+            this.render();
+        },
+
+        setFromGPS(lat, lng, accuracy) {
+            AppState.location = { source: 'gps', lat, lng, accuracy, timestamp: Date.now() };
+            this._placeMarker(lat, lng, '#00e676', accuracy, true);
+            const zoom = accuracy && accuracy > 500 ? 13 : accuracy && accuracy > 100 ? 15 : 17;
+            if (mersadMap) mersadMap.setView([lat, lng], zoom);
+            this._hideRetry();
+            this.render();
+        },
+
+        _placeMarker(lat, lng, color, accuracy, draggable) {
+            if (!mersadMap) return;
+            if (mersadMarker) { mersadMap.removeLayer(mersadMarker); }
+            if (mersadAccuracyCircle) { mersadMap.removeLayer(mersadAccuracyCircle); mersadAccuracyCircle = null; }
+            mersadMarker = L.marker([lat, lng], { draggable: !!draggable, icon: buildLeakIcon(color) }).addTo(mersadMap);
+            mersadMarker.on('dragend', (e) => {
+                const pos = e.target.getLatLng();
+                LocationController.setManual(pos.lat, pos.lng);
+            });
+            if (accuracy) {
+                mersadAccuracyCircle = L.circle([lat, lng], { radius: accuracy, color: '#00e676', fillOpacity: 0.08, weight: 1 }).addTo(mersadMap);
+            }
+        },
+
+        async _describePermissionState() {
+            if (!navigator.permissions || !navigator.permissions.query) return null; // Safari: not supported, skip
+            try {
+                const status = await navigator.permissions.query({ name: 'geolocation' });
+                return status.state; // 'granted' | 'denied' | 'prompt'
+            } catch (e) { return null; }
+        },
+
+        requestGPS() { this._request({ enableHighAccuracy: true, timeout: CONFIG.geo.highAccuracyTimeoutMs, maximumAge: CONFIG.geo.maximumAgeMs }); },
+        requestGPSApprox() { this._request({ enableHighAccuracy: false, timeout: CONFIG.geo.approxTimeoutMs, maximumAge: 60000 }); },
+
+        async _request(options) {
+            if (AppState.geoBusy) return;
+            if (!navigator.geolocation) {
+                this._setError('متصفحك لا يدعم تحديد الموقع الجغرافي. يمكنك تحديد الموقع يدويًا على الخريطة.');
+                return;
+            }
+            AppState.geoBusy = true;
+            const btn = document.getElementById('gpsBtn');
+            btn.disabled = true;
+            this._hideRetry();
+            const status = document.getElementById('locationStatus');
+            status.className = 'location-status src-pending';
+            status.textContent = 'جاري تحديد موقعك بدقة... يرجى الانتظار (قد يستغرق عدة ثوانٍ على الجوال)';
+
+            const permState = await this._describePermissionState();
+            if (permState === 'denied') {
+                AppState.geoBusy = false;
+                btn.disabled = false;
+                this._setError('إذن الموقع مرفوض لهذا الموقع تحديدًا في هذا المتصفح. هذا منفصل عن إعداد خدمات الموقع العام بالجهاز — افتح إعدادات المتصفح لهذا الموقع (وليس إعدادات الجهاز فقط) وفعّل إذن "الموقع"، ثم أعد المحاولة.');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    AppState.geoBusy = false;
+                    btn.disabled = false;
+                    const { latitude, longitude, accuracy } = position.coords;
+                    LocationController.setFromGPS(latitude, longitude, accuracy);
+                },
+                (error) => {
+                    AppState.geoBusy = false;
+                    btn.disabled = false;
+                    let msg = 'تعذّر تحديد موقعك الحالي.';
+                    let showRetry = true;
+                    if (error.code === error.PERMISSION_DENIED) {
+                        msg = 'تم رفض إذن الوصول للموقع في هذا المتصفح لهذا الموقع تحديدًا. تأكد من تفعيل إذن الموقع لهذا الموقع من إعدادات المتصفح (chrome://settings أو إعدادات Safari لهذا الموقع) — هذا غير مرتبط بتفعيل خدمات الموقع العامة في الجهاز.';
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        msg = 'تعذّر تحديد الموقع حاليًا (إشارة GPS ضعيفة). جرّب الوقوف في مكان مفتوح، أو استخدم الدقة التقريبية أدناه.';
+                    } else if (error.code === error.TIMEOUT) {
+                        msg = 'استغرق تحديد الموقع الدقيق وقتًا طويلاً (شائع على الجوال عند بدء GPS من جديد). جرّب مرة أخرى أو استخدم الدقة التقريبية أدناه.';
+                    }
+                    LocationController._setError(msg, showRetry);
+                },
+                options
+            );
+        },
+
+        _setError(message, showRetry) {
+            const status = document.getElementById('locationStatus');
+            status.className = 'location-status src-error';
+            status.textContent = message;
+            if (showRetry) this._showRetry(); else this._hideRetry();
+        },
+        _showRetry() { document.getElementById('locationRetryRow').classList.add('show'); },
+        _hideRetry() { document.getElementById('locationRetryRow').classList.remove('show'); },
+
+        applyManualCoordsFromFallback() {
+            const lat = parseFloat(document.getElementById('manualLat').value);
+            const lng = parseFloat(document.getElementById('manualLng').value);
+            if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                alert('الرجاء إدخال إحداثيات صحيحة (خط عرض بين 90- و90، وخط طول بين 180- و180).');
+                return;
+            }
+            AppState.location = { source: 'manual', lat, lng, accuracy: null, timestamp: Date.now() };
+            this.render();
+        },
+
+        render() {
+            const loc = AppState.location;
+            const status = document.getElementById('locationStatus');
+            if (loc.source === 'gps') {
+                status.className = 'location-status src-gps';
+                const acc = loc.accuracy ? Math.round(loc.accuracy) : null;
+                status.textContent = acc
+                    ? `📡 تم التحديد عبر GPS — ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)} (دقة تقريبية ±${acc} م)`
+                    : `📡 تم التحديد عبر GPS — ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`;
+                if (acc && acc > 300) status.textContent += ' — دقة منخفضة، يفضّل التصحيح يدويًا على الخريطة';
+            } else if (loc.source === 'manual') {
+                status.className = 'location-status src-manual';
+                status.textContent = `🖊️ تم التحديد يدويًا — ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`;
+            } else {
+                status.className = 'location-status';
+                status.textContent = 'لم يتم تحديد الموقع بعد — استخدم GPS أو اضغط على الخريطة';
+            }
+        },
+
+        openInGoogleMaps() {
+            if (AppState.location.source === 'none') { alert('الرجاء تحديد الموقع أولاً (GPS أو الضغط على الخريطة).'); return; }
+            window.open(`https://www.google.com/maps?q=${AppState.location.lat},${AppState.location.lng}`, '_blank', 'noopener');
+        },
+        openInAppleMaps() {
+            if (AppState.location.source === 'none') { alert('الرجاء تحديد الموقع أولاً (GPS أو الضغط على الخريطة).'); return; }
+            window.open(`https://maps.apple.com/?ll=${AppState.location.lat},${AppState.location.lng}&q=${encodeURIComponent('موقع تسريب المياه')}`, '_blank', 'noopener');
+        }
+    };
+    </script>
+
+    <script>
+    /* =====================================================================
+       NABAD — rule-based MERSAD report assistant (unchanged from prior
+       version other than severity field references).
+       ===================================================================== */
+    const SAFETY_KEYWORDS = ['كهرباء', 'صعق', 'انهيار', 'طريق عام', 'مدرسة', 'مستشفى', 'حفرة كبيرة', 'غمر'];
+
+    const Nabad = {
+        handleKeyPress(event) { if (event.key === 'Enter') this.sendChatMessage(); },
+
+        ask(text) {
+            document.getElementById('chat-input').value = text;
+            this.sendChatMessage();
+        },
+
+        async sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            this.addMessage(text, 'user');
+            input.value = '';
+            this._scanSafety(text);
+            // الملخص يعتمد على بيانات النموذج المحلي؛ بقية الأسئلة تمر إلى نبض الحقيقي في Worker.
+            if (text.includes('ملخص') || text.includes('جاهز')) {
+                this.addMessage(this.generateReply(text), 'bot');
+                return;
+            }
+            const waiting = this.addMessage('جاري فهم سؤالك والتحقق من المعرفة والمصادر عند الحاجة…', 'bot');
+            try {
+                const result = await window.mersadNabdhChat(text);
+                if (waiting && waiting.parentNode) waiting.parentNode.remove();
+                if (result && result.reply) this.addMessage(result.reply, 'bot', result.disclaimer_ar, result.sources || []);
+                else this.addMessage('تعذر الحصول على إجابة الآن. حاول مرة أخرى بعد قليل.', 'bot');
+            } catch (error) {
+                if (waiting && waiting.parentNode) waiting.parentNode.remove();
+                this.addMessage('تعذر الاتصال بنبض حالياً. تحقق من اتصال الإنترنت وحاول مرة أخرى.', 'bot');
+            }
+        },
+
+        addMessage(text, sender, disclaimer, sources = []) {
+            const chatBox = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.innerHTML = `<i class="fa-solid ${sender === 'bot' ? 'fa-brain' : 'fa-user'}"></i>`;
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.textContent = text;
+            if (disclaimer) {
+                const d = document.createElement('span');
+                d.className = 'disclaimer';
+                d.textContent = disclaimer;
+                content.appendChild(d);
+            }
+            if (Array.isArray(sources) && sources.length) {
+                const sourceBox = document.createElement('div');
+                sourceBox.className = 'nabdh-sources';
+                const heading = document.createElement('strong');
+                heading.textContent = 'المصادر التي استند إليها نبض:';
+                sourceBox.appendChild(heading);
+                sources.slice(0, 5).forEach((source, index) => {
+                    try {
+                        const url = new URL(source.url);
+                        if (url.protocol !== 'https:') return;
+                        const link = document.createElement('a');
+                        link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                        link.textContent = `[${index + 1}] ${String(source.title || source.domain || 'مصدر').slice(0, 140)}`;
+                        sourceBox.appendChild(link);
+                    } catch (_) {}
+                });
+                content.appendChild(sourceBox);
+            }
+            msgDiv.appendChild(avatar);
+            msgDiv.appendChild(content);
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return msgDiv;
+        },
+
+        _scanSafety(text) {
+            const hit = SAFETY_KEYWORDS.find(k => text.includes(k));
+            if (hit && !AppState.safetyFlag) {
+                AppState.safetyFlag = true;
+                this.addMessage('لاحظت ذكر ما قد يشير إلى خطر مباشر على السلامة العامة. إذا كان هناك خطر فوري (تماس كهربائي، انهيار، إلخ) تواصل مع جهات الطوارئ الرسمية فورًا بجانب إرسال هذا البلاغ.', 'bot');
+            }
+        },
+
+        missingFields() {
+            const missing = [];
+            if (!document.getElementById('user-name').value.trim()) missing.push('الاسم الكامل');
+            if (!document.getElementById('user-region').value.trim()) missing.push('المنطقة / المدينة');
+            if (!document.getElementById('leak-place').value) missing.push('مكان التسريب');
+            if (AppState.severity === null) missing.push('درجة التسرب');
+            if (AppState.location.source === 'none') missing.push('موقع التسريب على الخريطة');
+            return missing;
+        },
+
+        buildSummary() {
+            const reportId = ensureReportId();
+            const name = document.getElementById('user-name').value.trim() || '—';
+            const region = document.getElementById('user-region').value.trim() || '—';
+            const place = document.getElementById('leak-place').value || '—';
+            const sev = Severity.currentLabel() || 'غير محدد';
+            const loc = AppState.location.source === 'none'
+                ? 'غير محدد'
+                : `${AppState.location.lat.toFixed(6)}, ${AppState.location.lng.toFixed(6)} (${AppState.location.source === 'gps' ? 'GPS' : 'تحديد يدوي'})`;
+            return `ملخص البلاغ:\nرقم البلاغ: ${reportId}\nالاسم: ${name}\nالمنطقة: ${region}\nمكان التسريب: ${place}\nدرجة التسرب: ${sev}\nالموقع: ${loc}`;
+        },
+
+        generateReply(rawText) {
+            const query = rawText.toLowerCase();
+            if (query.includes('ملخص') || query.includes('جاهز')) {
+                const missing = this.missingFields();
+                if (missing.length) return `لا يزال البلاغ ناقصًا. الحقول المتبقية:\n- ${missing.join('\n- ')}`;
+                return this.buildSummary() + '\n\n⚠️ هذا الملخص آلي بناءً على البيانات التي أدخلتها، وليس تشخيصًا هندسيًا نهائيًا.';
+            }
+            if (query.includes('مرحبا') || query.includes('هلا') || query.includes('السلام')) {
+                return "أهلاً وسهلاً بك! أنا 'نَبْضْ'، مساعد مرصاد لتسريبات المياه. اكتب \"ملخص البلاغ\" في أي وقت لمراجعة بياناتك، أو اسألني عن الترشيد وأنواع التسريبات.";
+            }
+            if (query.includes('رؤية') || query.includes('2030')) {
+                return "نعمل معاً لتحقيق مستهدفات رؤية المملكة 2030 في الحفاظ على الموارد المائية وتقليل الهدر.";
+            }
+            if (/كهرب|كهرباء|فيش|مقبس|جهاز كهربائ|صعق/.test(query)) {
+                return '⚠️ إذا وصلت المياه إلى الكهرباء:\nابتعد عن الماء والمقابس والأجهزة المبتلة فوراً، ولا تلمسها. اطلب مساعدة مختص وافصل القاطع الرئيسي للكهرباء إذا كان الوصول إليه آمناً ومحايداً عن المياه، ثم أكمل بلاغك هنا ليصل الفريق بأولوية.';
+            }
+            if (/سقف|سطح المبنى/.test(query)) {
+                return '🏠 تسرب السقف:\n• أبعد الممتلكات والأجهزة الكهربائية فوراً.\n• ضع وعاءً لتجميع المياه وتقليل انتشاره.\n• وثّق مكان التسرب بالتصوير وارفعه في النموذج.\n• تجنب ثقب السقف أو التعامل مع التمديدات بدون خبرة، واختر "الأنابيب والشبكة الخارجية" كمكان التسريب إن لم يكن هناك خيار أدق.';
+            }
+            if (/حمام|دورة مياه|مرحاض|مغسلة|مطبخ/.test(query)) {
+                return '🚿 تسرب الحمام أو المطبخ:\n• حدد ما إذا كان التسرب مستمراً أم مرتبط باستخدام أداة معينة.\n• أغلق محبس المياه الفرعي للقطعة المسببة للتسرب إن أمكن.\n• جفف المكان للحد من الانزلاق ووثقه بالصور.\n• اختر "المطبخ أو دورات المياه" كمكان التسريب في النموذج.';
+            }
+            if (/فاتور|استهلاك/.test(query)) {
+                return '💰 ارتفاع الفاتورة:\nقد يعود لتسرب مخفي أو تلف في العوامات. افحص الخزانات والسفون، وراقب عداد المياه عند إغلاق جميع الحنفيات لتأكيد وجود تسرب دقيق — إن تأكد، أرسل بلاغاً هنا واختر "عدّاد المياه الرئيسي" أو مكان التسرب الفعلي.';
+            }
+            if (/لون|عكر|عكاره|رائح|طعم/.test(query)) {
+                return '🧪 تغير خواص المياه:\nتوقف عن استخدام المياه للشرب أو الطهي فوراً. قد يعود السبب لرواسب في الخزانات أو صيانة بالشريان الرئيسي — افحص ونظف الخزان واختر "الخزان العلوي أو السفلي" في النموذج إذا كان هو المصدر.';
+            }
+            if (/خزان/.test(query)) {
+                return '🛢️ مشاكل الخزانات:\nتحقق من عمل العوامة وسلامة الغطاء الخارجي. لا تصعد أو تدخل الخزان بنفسك نهائياً دون تجهيزات وإجراءات السلامة المناسبة — سجّل الملاحظة في البلاغ ليتابعها الفريق.';
+            }
+            if (/مطر|أمطار/.test(query)) {
+                return '🌧️ مياه الأمطار:\nتأكد من نظافة صفاية السطح ومصارف المياه. تجنب الصعود للسطح أثناء هطول الأمطار الشديدة أو وجود أرضيات زلقة.';
+            }
+            if (query.includes('ترشيد') || query.includes('توفير')) {
+                return "أهم طرق الترشيد: تركيب أدوات توفير على الحنفيات، الفحص الدوري للخزانات، وإصلاح أي ترشيح بسيط فور اكتشافه.";
+            }
+            if (/طارئ|خطير|خطوره|خطورة|عاجل/.test(query)) {
+                return '🚨 الحالات الطارئة:\nتكون الحالة طارئة عند اندفاع المياه بشكل كبير، أو الاقتراب من اللوحات الكهربائية، أو حدوث تصدعات جدارية. ابتعد عن المكان، أغلق المحبس الرئيسي إن كان الوصول آمناً، ثم أرسل بلاغك هنا فوراً باختيار نسبة تسرب مرتفعة (90-100%).';
+            }
+            if (/إرشاد|اسوي|افعل|الفريق|يصل/.test(query)) {
+                return '🆘 خطوات أولية لحين وصول الفريق:\n1. أغلق محبس المياه الرئيسي إن كان الوصول له آمناً.\n2. ابتعد عن مصادر الكهرباء تماماً.\n3. قم بحماية الممتلكات القريبة.\n4. التقط صوراً أو فيديو ووثّقها في النموذج.\n5. لا تحاول التفكيك أو الإصلاح اليدوي — أكمل البلاغ وأرسله ليصلك الفريق.';
+            }
+            if (query.includes('درجة') || query.includes('نسبة')) {
+                return "اختر النسبة الأقرب لما تشاهده: 10-20% بسيط جداً، 30-40% بسيط، 50-60% متوسط، 70-80% كبير، 90-100% شديد.";
+            }
+            if (query.includes('ضغط')) {
+                return "انخفاض ضغط المياه المفاجئ غالباً ما ينبه لوجود تسريب غير مرئي في الشبكة الداخلية — راجع الوضع الفعلي قبل اختيار نسبة التسرب.";
+            }
+            const missing = this.missingFields();
+            if (missing.length) return `يمكنني مساعدتك بإكمال البلاغ. لا يزال ناقصًا: ${missing[0]}. عبّئه في النموذج ثم اسألني عن "ملخص البلاغ" لأراجعه معك.`;
+            return "بلاغك يبدو مكتملاً. اكتب \"ملخص البلاغ\" لمراجعته قبل الإرسال، أو اسألني أي سؤال آخر عن تسريبات المياه.";
+        },
+
+        async callRealAI(message) {
+            if (!CONFIG.ai.backendUrl) return 'هذه الميزة (الذكاء الاصطناعي التوليدي الكامل) تتطلب اتصالاً بخادم غير مُفعّل حاليًا.';
+            const res = await fetch(CONFIG.ai.backendUrl, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message, reportContext: Submission.buildReportPayload() })
+            });
+            return (await res.json()).reply;
+        }
+    };
+    </script>
+
+    <script>
+    /* =====================================================================
+       IMAGE UPLOAD
+       ===================================================================== */
+    const ImageUpload = {
+        init() {
+            document.getElementById('leak-image').addEventListener('change', (e) => this.handleChange(e));
+        },
+        handleChange(e) {
+            const file = e.target.files[0];
+            const box = document.getElementById('imagePreviewBox');
+            if (!file) { AppState.leakImage.file = null; box.classList.remove('show'); return; }
+            if (!CONFIG.image.allowedTypes.includes(file.type)) {
+                alert('نوع الملف غير مدعوم. الرجاء رفع صورة (JPEG, PNG, WEBP, HEIC).');
+                e.target.value = ''; AppState.leakImage.file = null; box.classList.remove('show'); return;
+            }
+            if (file.size > CONFIG.image.maxSizeBytes) {
+                alert('حجم الصورة كبير جدًا. الحد الأقصى ' + (CONFIG.image.maxSizeBytes / (1024 * 1024)) + ' ميجابايت.');
+                e.target.value = ''; AppState.leakImage.file = null; box.classList.remove('show'); return;
+            }
+            AppState.leakImage.file = file;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('imagePreviewThumb').src = ev.target.result;
+                document.getElementById('imagePreviewMeta').textContent = `${escapeHtml(file.name)} — ${(file.size / 1024).toFixed(0)} كيلوبايت`;
+                box.classList.add('show');
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    </script>
+
+    <script>
+    /* =====================================================================
+       VALIDATION + SUBMISSION
+       ===================================================================== */
+    const Validation = {
+        validate() {
+            const errors = [];
+            const name = document.getElementById('user-name');
+            const region = document.getElementById('user-region');
+            const place = document.getElementById('leak-place');
+            [name, region, place].forEach(el => el.classList.remove('invalid'));
+
+            if (!name.value.trim() || name.value.trim().length < 2) { errors.push('الرجاء إدخال اسم صحيح.'); name.classList.add('invalid'); }
+            if (!region.value.trim()) { errors.push('الرجاء إدخال المنطقة أو المدينة.'); region.classList.add('invalid'); }
+            if (!place.value) { errors.push('الرجاء اختيار مكان التسريب.'); place.classList.add('invalid'); }
+            if (AppState.severity === null) errors.push('الرجاء اختيار درجة التسرب.');
+            if (AppState.location.source === 'none') errors.push('الرجاء تحديد موقع التسريب عبر GPS أو بالضغط على الخريطة.');
+            return errors;
+        },
+        renderErrors(errors) {
+            const box = document.getElementById('formErrors');
+            if (!errors.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
+            box.innerHTML = '<strong>الرجاء تصحيح ما يلي:</strong><ul>' + errors.map(e => `<li>${escapeHtml(e)}</li>`).join('') + '</ul>';
+            box.classList.add('show');
+        }
+    };
+
+    const Submission = {
+        buildReportPayload() {
+            const reportId = ensureReportId();
+            return {
+                reportId,
+                reporterName: document.getElementById('user-name').value.trim(),
+                region: document.getElementById('user-region').value.trim(),
+                leakPlace: document.getElementById('leak-place').value,
+                severityPercent: AppState.severity ? AppState.severity.percent : null,
+                severityCategory: AppState.severity ? AppState.severity.category.key : null,
+                severityLabel: Severity.currentLabel(),
+                priority: null,
+                location: { ...AppState.location },
+                safetyFlag: AppState.safetyFlag,
+                image: AppState.leakImage.file ? { name: AppState.leakImage.file.name, type: AppState.leakImage.file.type, size: AppState.leakImage.file.size } : null,
+                summary: Nabad.buildSummary(),
+                timestamp: new Date().toISOString()
+            };
+        },
+
+        async submitReport() {
+            const errors = Validation.validate();
+            Validation.renderErrors(errors);
+            if (errors.length) return;
+
+            const payload = this.buildReportPayload();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            const saved = await this.saveToAccount(payload);
+            if (saved && saved !== payload.reportId) {
+                AppState.reportId = saved;
+                payload.reportId = saved;
+                payload.summary = Nabad.buildSummary();
+            }
+            await this.sendReport(payload);
+
+            const thankYou = document.getElementById('thank-you-message');
+            thankYou.innerHTML = 'شكرًا لمساهمتك لرؤية وطنك بشكل جميل ❤️🌹' +
+                `<br><span style="font-size:0.82rem; font-weight:400;">رقم بلاغك: <strong>${escapeHtml(payload.reportId)}</strong> — احتفظ به للاستفسار عن حالته لاحقًا.</span>`;
+            thankYou.style.display = 'block';
+            Nabad.addMessage(payload.summary, 'user');
+            setTimeout(() => {
+                let reply = `تم استلام بلاغك برقم ${payload.reportId}. درجة التسرب: ${payload.severityLabel}.`;
+                if (payload.severityPercent >= 70) {
+                    reply += '\n🚨 هذه النسبة تشير إلى خطورة عالية — تم وضع علامة أولوية على البلاغ للمراجعة العاجلة.';
+                } else {
+                    reply += '\n✅ البلاغ قيد المتابعة الآن.';
+                }
+                reply += `\nاحتفظ برقم البلاغ (${payload.reportId}) للسؤال عن حالته لاحقًا.`;
+                Nabad.addMessage(reply, 'bot', 'تقييم أولي آلي، وسيتم التحقق الفعلي من قبل الفريق المختص.');
+            }, 500);
+            btn.disabled = false;
+        },
+
+        saveToAccount(payload) {
+            if (window.parent === window) return Promise.resolve(null);
+            return new Promise(resolve => {
+                const t = setTimeout(() => { window.removeEventListener('message', h); resolve(null); }, 10000);
+                function h(e) {
+                    if (e.origin !== location.origin || !e.data || e.data.type !== 'mersad-report-saved') return;
+                    clearTimeout(t); window.removeEventListener('message', h); resolve(e.data.code || null);
+                }
+                window.addEventListener('message', h);
+                window.parent.postMessage({ type: 'mersad-report', payload }, location.origin);
+            });
+        },
+
+        async sendReport(payload) {
+            // حفظ نسخة في قاعدة البيانات؛ بدون await حتى لا يحجب المتصفح نافذة البريد
+            fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+            if (CONFIG.email.backendUrl) {
+                try {
+                    await fetch(CONFIG.email.backendUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    return;
+                } catch (err) { /* fall through to mailto fallback */ }
+            }
+            // Pre-filled mailto: always addressed to the MERSAD inbox, subject fixed as requested,
+            // and the body carries everything the reporter entered on the site plus the tracking
+            // number — the reporter only has to press "send" in their own mail app.
+            const subject = encodeURIComponent('مرصاد | Mersad 💧');
+            const mapsLink = (payload.location.lat != null && payload.location.lng != null)
+                ? `https://www.google.com/maps?q=${payload.location.lat},${payload.location.lng}`
+                : 'غير متوفر';
+            const bodyLines = [
+                payload.summary,
+                '',
+                `رابط الموقع على الخريطة: ${mapsLink}`,
+                payload.image
+                    ? `صورة مرفقة في الموقع: ${payload.image.name} (${(payload.image.size / 1024).toFixed(0)} كيلوبايت) — يرجى إرفاقها يدويًا في هذا الإيميل قبل الإرسال، فروابط البريد لا ترفق الصور تلقائيًا.`
+                    : 'لم يتم إرفاق صورة.',
+                payload.safetyFlag ? '⚠️ تنبيه: تم رصد إشارة لخطر سلامة مباشر أثناء المحادثة مع نَبْض.' : '',
+                `وقت الإرسال: ${new Date(payload.timestamp).toLocaleString('ar-SA')}`
+            ].filter(Boolean);
+            const body = encodeURIComponent(bodyLines.join('\n'));
+            window.open(`mailto:${CONFIG.email.fallbackAddress}?subject=${subject}&body=${body}`, '_blank');
+        }
+    };
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script>
+        function afterUnlockInit() {
+            ImageUpload.init();
+            if (isIOSDevice()) {
+                const appleBtn = document.getElementById('btnAppleMaps');
+                if (appleBtn) appleBtn.style.display = 'flex';
+            }
+            initLeafletMap();
+        }
+        afterUnlockInit();
+    </script>
+<script>
+(function(){
+  var lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ar';
+  if(lang!=='en')return;
+  var D={"\"نَبْضْ\"": "\"Nabd\"", "أدخل بريدك الإلكتروني لتصلك رمز تحقق مكوّن من 6 أرقام قبل الوصول للمنصة.": "Enter your email to receive a 6-digit verification code before accessing the platform.", "أهلاً بك! أنا": "Welcome! I'm", "إرسال البلاغ وتحليله فوريًا": "Submit & analyze report instantly", "إرسال رمز التحقق": "Send verification code", "إعادة الإرسال": "Resend", "إعادة المحاولة بدقة عالية": "Retry with high accuracy", "اختر مكان التسريب...": "Choose the leak location...", "ادخل اسمك هنا...": "Enter your name...", "استخدم موقعي الحالي (GPS)": "Use my current location (GPS)", "اضغط على الخريطة أو اسحب العلامة لتصحيح الموقع يدويًا.": "Tap the map or drag the marker to correct the location manually.", "افتح في خرائط Apple": "Open in Apple Maps", "افتح في خرائط Google": "Open in Google Maps", "الأنابيب والشبكة الخارجية": "Pipes & external network", "الاسم الكامل:": "Full name:", "البريد الإلكتروني:": "Email:", "الخزان العلوي أو السفلي": "Upper or lower tank", "المحادثة التفاعلية مع ( نَبْضْ )": "Interactive chat with (Nabd)", "المساعدين:": "Assistants:", "المطبخ أو دورات المياه": "Kitchen or bathrooms", "المنطقة / المدينة:": "Region / City:", "تحدث مع 'نَبْضْ' عن أي شيء تخص المياه...": "Talk to 'Nabd' about anything water-related...", "تحديد الموقع يدويًا": "Set location manually", "تحديد درجة التسرب (من 10% إلى 100%):": "Leak severity (10% to 100%):", "تحقق ودخول": "Verify & sign in", "تسجيل الدخول إلى مرصاد": "Sign in to Mersad", "تسريب أسفل المبنى / القبو": "Leak under building / basement", "تعذّر تحميل الخريطة التفاعلية (تحقق من اتصال الإنترنت).": "Couldn't load the interactive map (check your internet connection).", "تواصل معنا المباشر:": "Contact us directly:", "حافظ على صورة المملكة في 2030 🇸🇦": "Keep the Kingdom's image in 2030 🇸🇦", "خالد محمد الغامدي": "Khalid Mohammed Al-Ghamdi", "خروج": "Sign out", "خريطة التتبع الميداني": "Field tracking map", "خط الطول Lng": "Longitude Lng", "خط العرض Lat": "Latitude Lat", "رفع صورة تسريب المياه:": "Upload a photo of the leak:", "رمز التحقق (6 أرقام):": "Verification code (6 digits):", "زهير عبد الله الغامدي": "Zuhair Abdullah Al-Ghamdi", "شاهد: كيف ترسل بلاغك بشكل صحيح": "Watch: how to submit your report correctly", "شكرًا لمساهمتك لرؤية وطنك بشكل جميل ❤️🌹": "Thank you for helping your country look beautiful ❤️🌹", "صاحب الفكرة والمصمم : حسن مرتضى الراشد": "Idea owner & designer: Hassan Murtadha Al-Rashed", "عبد الملك محمد الزهراني": "Abdulmalik Mohammed Al-Zahrani", "عدّاد المياه الرئيسي": "Main water meter", "قصي يحيى الفيفي": "Qusai Yahya Al-Faifi", "للابتكار والأمن التقني": "for Innovation & Cybersecurity", "لم يتم تحديد الموقع بعد — استخدم GPS أو اضغط على الخريطة": "Location not set yet — use GPS or tap the map", "لم يتم تحديد درجة التسرب بعد": "Leak severity not set yet", "لم يصلك الرمز؟": "Didn't get the code?", "مثال: الرياض، الدمام، مكة...": "e.g. Riyadh, Dammam, Makkah...", "محاولة بدقة تقريبية": "Try approximate accuracy", "مراد صالح الصالح": "Murad Saleh Al-Saleh", "مرصاد | MERSAD": "Mersad | MERSAD", "مرصاد | MERSAD - منصة الكشف الذكي عن تسريبات المياه": "Mersad | MERSAD - Smart Water Leak Detection Platform", "مسابقة SAIF": "SAIF Competition", "مساعد مرصاد لتسريبات المياه. أساعدك في إكمال بلاغك بدقة — اسألني عن أي شيء يخص التسريب، أو اكتب \"ملخص البلاغ\" في أي وقت لمراجعة بياناتك قبل الإرسال.": "Mersad's water-leak assistant. I help you complete your report accurately — ask me anything about the leak, or type \"report summary\" anytime to review your data before submitting.", "مكان تسريب المياه بالتحديد:": "Exact leak location:", "منصة مرصاد (MERSAD) © 2026 - مسابقة SAIF للابتكار والأمن التقني": "Mersad Platform (MERSAD) © 2026 - SAIF Competition for Innovation & Cybersecurity", "نموذج الإبلاغ عن تسريب المياه": "Water leak report form", "يمكنك تحديد موقع التسريب يدويًا بإدخال الإحداثيات:": "You can set the leak location manually by entering coordinates:", "🆘 إرشادات أولية": "🆘 First-aid guidance", "🏠 تسرب من السقف": "🏠 Ceiling leak", "💰 فاتورة مرتفعة": "💰 High bill", "🚿 تسرب في الحمام": "🚿 Bathroom leak", "🧪 تغير لون المياه": "🧪 Water discoloration"};
+  document.documentElement.lang='en';document.documentElement.dir='ltr';
+  function tr(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
+    while(n=w.nextNode()){var t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,D[t]);}
+    (root.querySelectorAll?root.querySelectorAll('[placeholder],[title]'):[]).forEach(function(e){
+      ['placeholder','title'].forEach(function(a){var v=e.getAttribute(a);if(v&&D[v.trim()])e.setAttribute(a,D[v.trim()]);});});
+  }
+  function run(){tr(document.body);if(D[document.title])document.title=D[document.title];
+    new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(x){if(x.nodeType===1)tr(x);else if(x.nodeType===3&&D[x.nodeValue.trim()])x.nodeValue=D[x.nodeValue.trim()];});});}).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
+</script>
+
+<script>
+// NABDH (نبض) water-only AI chat & triage helpers
+window.mersadNabdhChat = async function(message, imageDataUrl = '') {
+  const res = await fetch('/api/nabdh/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, imageDataUrl }),
+  });
+  return res.json();
+};
+window.mersadNabdhTriage = async function(description, imageDataUrl = '') {
+  const res = await fetch('/api/nabdh/triage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ description, imageDataUrl }),
+  });
+  return res.json();
+};
+</script>
+</body>
+
+</html>
