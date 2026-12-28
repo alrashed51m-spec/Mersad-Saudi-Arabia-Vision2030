@@ -152,14 +152,22 @@ async function verifyCode(request, env) {
 }
 
 async function getSession(request, env) {
+  const user = await readSession(request, env);
+  if (!user) return json({ authenticated: false }, 401);
+  return json({ authenticated: true, email: user.email });
+}
+
+// يعيد { email } للجلسة الصالحة، أو null.
+async function readSession(request, env) {
   const match = (request.headers.get('Cookie') || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
   const [payload, signature] = (match ? match[1] : '').split('.');
-  if (!payload || !signature || !safeEqual(signature, await hmac(env.SESSION_SECRET, `session:${payload}`))) {
-    return json({ authenticated: false }, 401);
-  }
+  if (!payload || !signature || !safeEqual(signature, await hmac(env.SESSION_SECRET, `session:${payload}`))) return null;
   const data = JSON.parse(new TextDecoder().decode(fromBase64url(payload)));
-  if (data.exp <= nowSeconds()) return json({ authenticated: false }, 401);
-  return json({ authenticated: true, email: data.email });
+  return data.exp > nowSeconds() ? { email: data.email } : null;
+}
+
+function isAdmin(email, env) {
+  return String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email);
 }
 
 /* ---------- البلاغات (D1) ---------- */
@@ -205,8 +213,7 @@ async function adminReports(request, env, url) {
   const session = await getSession(request, env);
   if (session.status !== 200) return session;
   const { email } = await session.json();
-  const admins = String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase());
-  if (!admins.includes(email)) return json({ error: 'forbidden' }, 403);
+  if (!isAdmin(email, env)) return json({ error: 'forbidden' }, 403);
 
   const id = url.pathname.slice('/api/admin/reports/'.length);
   if (!id) {
@@ -761,6 +768,14 @@ async function nabdhTriage(request, env) {
   const body = await readBody(request);
   const description = String(body.description || '').trim();
   if (!description) return json({ error: 'description_required' }, 400);
+  if (description.length > 3000) return json({ error: 'message_too_long' }, 413);
+
+  // نفس حد الدردشة: يمنع استنزاف رصيد النموذج.
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rateKey = `nabdh:triage:${await hmac(env.SESSION_SECRET, `ip:${ip}`)}:${Math.floor(Date.now() / 3600000)}`;
+  const count = Number(await env.OTP_KV.get(rateKey) || 0);
+  if (count >= Number(env.NABDH_CHAT_LIMIT_PER_HOUR || 30)) return json({ error: 'rate_limited', retryAfter: 3600 }, 429);
+  await env.OTP_KV.put(rateKey, String(count + 1), { expirationTtl: 3600 });
 
   if (!isWaterOnlyPrompt(description)) {
     return json({
@@ -979,10 +994,13 @@ async function learnFromReport(request, env) {
   const confirmedCause = String(body.confirmed_cause || '').trim();
   if (!reportId || !confirmedCause) return json({ error: 'missing_fields' }, 400);
 
-  const report = await env.DB.prepare('SELECT id, description, issue_type FROM reports WHERE id = ?').bind(reportId).first();
+  const report = await env.DB.prepare('SELECT id, data FROM reports WHERE id = ?').bind(reportId).first();
   if (!report) return json({ error: 'report_not_found' }, 404);
 
-  const desc = String(report.description || '');
+  // لا نستخدم ملخص البلاغ لأنه قد يحوي اسم المبلّغ؛ قاعدة المعرفة لا تحتاج بيانات شخصية.
+  let data = {};
+  try { data = JSON.parse(report.data) || {}; } catch {}
+  const desc = `تسرب مياه: ${String(data.leakPlace || 'غير محدد')}، الشدة: ${String(data.severityLabel || 'غير محددة')}`;
   if (!isWaterOnlyPrompt(`${desc} ${confirmedCause}`)) {
     return json({ error: 'out_of_water_scope' }, 400);
   }

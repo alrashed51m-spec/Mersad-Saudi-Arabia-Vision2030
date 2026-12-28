@@ -1,0 +1,29 @@
+name = "mersad"
+main = "_worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "OTP_KV"
+id = "ضع_معرف_KV_هنا"          # npx wrangler kv namespace create OTP_KV
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mersad"
+database_id = "ضع_معرف_D1_هنا"   # npx wrangler d1 create mersad
+
+[ai]
+binding = "AI"
+
+[vars]
+MAIL_FROM = "MERSAD <no-reply@your-domain.com>"
+ADMIN_EMAILS = "you@example.com"
+
+# الأسرار لا تُكتب هنا:
+#   npx wrangler secret put SESSION_SECRET
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put TAVILY_API_KEY   (اختياري)

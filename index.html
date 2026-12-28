@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0d1117">
+    <meta name="theme-color" content="#04181F">
     <meta name="apple-mobile-web-app-title" content="MERSAD">
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -12,199 +12,131 @@
     <link rel="manifest" href="manifest.webmanifest">
     <noscript><style>#introSplash { display: none !important; } html.intro-active { background: none !important; }</style></noscript>
     <title>مرصاد | MERSAD - منصة الكشف الذكي عن تسريبات المياه</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 
     <style>
         :root {
-            --bg-dark: #0d1117;
-            --card-bg: rgba(22, 27, 34, 0.85);
-            --accent-blue: #00d2ff;
-            --accent-purple: #7928ca;
-            --accent-green: #00e676;
-            --text-main: #f0f6fc;
-            --text-sub: #8b949e;
+            --abyss: #04181F; --deep: #082631; --panel: #0B2E3A; --line: rgba(200,165,101,.22);
+            --gold: #C8A565; --gold-hi: #EBD9AC; --aqua: #62D2C4; --pearl: #F3F6F3; --mist: #93B0B5;
+            --accent-blue: var(--aqua); --accent-green: #5FDB9A; --text-main: var(--pearl); --text-sub: var(--mist);
+            --display: 'El Messiri', serif;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        body { background: var(--abyss); color: var(--pearl); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+        i.fa-solid { font-family: 'Font Awesome 6 Free'; } i.fa-brands { font-family: 'Font Awesome 6 Brands'; }
+        :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        .top-contact-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem 1.2rem; padding: .45rem 1rem; font-size: .78rem; color: var(--mist); border-bottom: 1px solid var(--line); }
+        .contact-item { display: flex; align-items: center; gap: .45rem; color: inherit; text-decoration: none; }
+        .contact-item i { color: var(--gold); }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            background-image:
-                radial-gradient(circle at 10% 20%, rgba(121, 40, 202, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(0, 210, 255, 0.15) 0%, transparent 40%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+        header.logo-header { direction: ltr; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; padding: .7rem max(1rem, calc((100% - 1240px) / 2)); background: #FCFCF9; border-bottom: 3px solid var(--gold); }
+        .hdr-logo { display: flex; align-items: center; } .hdr-logo img { display: block; width: auto; max-width: 100%; object-fit: contain; }
+        .hdr-side img { height: 50px; } .hdr-center img { height: 80px; }
+        header .hdr-logo:last-child { justify-content: flex-end; }
+        header .hdr-logo:last-child img { height: 68px; }
+        @media (max-width: 600px) { header .hdr-logo:last-child img { height: 42px; } }
 
-        .top-contact-bar {
-            background: linear-gradient(90deg, rgba(121, 40, 202, 0.3), rgba(0, 210, 255, 0.3));
-            padding: 0.5rem 1rem;
-            display: flex; justify-content: center; align-items: center; gap: 1.5rem;
-            font-size: 0.85rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            flex-wrap: wrap;
-        }
-        .contact-item { display: flex; align-items: center; gap: 0.5rem; color: #fff; text-decoration: none; }
-        .contact-item i { color: var(--accent-blue); }
+        .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--deep), var(--abyss)); }
+        .hero-inner { max-width: 1240px; margin: 0 auto; padding: 3.6rem 1rem; position: relative; z-index: 1; }
+        .hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.25; color: var(--gold-hi); }
+        .hero p { max-width: 34rem; margin-top: .8rem; color: #C5D8D9; font-size: 1.05rem; }
+        .hero a { display: inline-block; margin-top: 1.6rem; padding: .8rem 1.8rem; border-radius: 999px; background: var(--gold); color: var(--abyss); font-weight: 700; text-decoration: none; }
+        .hero a:hover { background: var(--gold-hi); }
+        .ripples { position: absolute; top: 50%; inset-inline-end: -60px; width: 520px; height: 520px; transform: translateY(-50%); }
+        .ripples circle { fill: none; stroke: var(--aqua); stroke-width: 1; transform-origin: 260px 260px; animation: ripple 6s ease-out infinite; opacity: 0; }
+        .ripples circle:nth-child(2) { animation-delay: 1.5s; } .ripples circle:nth-child(3) { animation-delay: 3s; } .ripples circle:nth-child(4) { animation-delay: 4.5s; }
+        .ripples .drop { fill: var(--gold); }
+        @keyframes ripple { 0% { transform: scale(.08); opacity: .85; } 100% { transform: scale(1); opacity: 0; } }
+        @media (max-width: 800px) { .ripples { inset-inline-end: -260px; opacity: .45; } .ripples .drop { display: none; } .hero-inner { padding: 2.4rem 1rem; } }
+        @media (prefers-reduced-motion: reduce) { .ripples circle { animation: none; opacity: .25; } .ripples circle:nth-child(1){transform:scale(.3)} .ripples circle:nth-child(2){transform:scale(.55)} .ripples circle:nth-child(3){transform:scale(.8)} }
 
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 1rem 1.5rem;
-            background: rgba(13, 17, 23, 0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            position: sticky; top: 0; z-index: 1000;
-            gap: 0.75rem;
-        }
-        .saif-badge { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.05); padding: 0.4rem 0.8rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
-        .saif-logo-img { height: 32px; object-fit: contain; }
-        .saif-text { display: flex; flex-direction: column; align-items: flex-start; }
-        .saif-text .title { font-weight: 700; font-size: 0.85rem; color: #fff; }
-        .saif-text .sub { font-size: 0.65rem; color: var(--accent-blue); }
-        .app-brand { display: flex; align-items: center; gap: 0.75rem; }
-        .brand-avatar-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue); box-shadow: 0 0 15px rgba(0, 210, 255, 0.5); }
-        .brand-titles h1 { font-size: 1.3rem; font-weight: 800; background: linear-gradient(90deg, #fff, var(--accent-blue)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-        .brand-titles span { font-size: 0.65rem; color: var(--text-sub); letter-spacing: 1px; display: block; }
-        .header-actions { display: flex; align-items: center; gap: 0.6rem; }
-        .logout-btn { display: none; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: var(--text-sub); font-size: 0.75rem; padding: 0.4rem 0.7rem; border-radius: 10px; cursor: pointer; }
-
-        .container {
-            max-width: 1400px; margin: 1.5rem auto; padding: 0 1rem;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; flex: 1; width: 100%;
-        }
-        @media (max-width: 992px) { .container { grid-template-columns: 1fr; margin: 1rem auto; } }
-
-        .card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; width: 100%; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; }
-        .card-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-blue); }
-
-        .how-to-video-wrap { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; }
-        .how-to-video-wrap video { display: block; width: 100%; max-height: 260px; }
-        .how-to-video-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--accent-blue); font-weight: 700; margin-bottom: 0.5rem; }
-
-        .report-form { display: flex; flex-direction: column; gap: 0.8rem; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
-        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
-        .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
-        .form-group label { font-size: 0.85rem; color: var(--text-sub); }
-
-        .form-input, .form-select {
-            background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 0.7rem 1rem; border-radius: 10px; color: #fff; outline: none;
-            font-size: 1rem; width: 100%; min-height: 44px;
-        }
-        .form-input.invalid, .form-select.invalid { border-color: #f44336; }
-        .form-select option { background: #161b22; color: #fff; }
-
-        /* 10%-100% severity scale (restored) */
-        .leak-scale-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 0.3rem; }
-        @media (min-width: 600px) { .leak-scale-buttons { grid-template-columns: repeat(10, 1fr); } }
-        .scale-btn {
-            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-main); padding: 0.6rem 0; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
-            cursor: pointer; transition: all 0.2s ease; min-height: 44px;
-        }
-        .scale-btn:hover, .scale-btn.active { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-color: transparent; box-shadow: 0 0 10px rgba(0, 210, 255, 0.4); }
-        .scale-indicator-box { padding: 0.8rem 1rem; border-radius: 12px; font-weight: bold; text-align: center; font-size: 0.9rem; transition: all 0.3s ease; color: var(--text-sub); background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.15); }
-        .lvl-10, .lvl-20 { background: #00e676; color: #000; border-style: solid; }
-        .lvl-30, .lvl-40 { background: #8bc34a; color: #000; border-style: solid; }
-        .lvl-50, .lvl-60 { background: #ffeb3b; color: #000; border-style: solid; }
-        .lvl-70, .lvl-80 { background: #ff9800; color: #fff; border-style: solid; }
-        .lvl-90, .lvl-100 { background: #f44336; color: #fff; border-style: solid; }
-        .lvl-100 { animation: flash 1s infinite alternate; }
-        @keyframes flash { from { opacity: 1; } to { opacity: 0.75; } }
-
-        .form-errors { display: none; background: rgba(244, 67, 54, 0.1); border: 1px solid #f44336; border-radius: 10px; padding: 0.7rem 1rem; font-size: 0.82rem; color: #ffb4ad; }
-        .form-errors.show { display: block; }
-        .form-errors ul { padding-inline-start: 1.2rem; margin-top: 0.2rem; }
-
-        .btn-submit {
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff; border: none;
-            padding: 0.9rem; border-radius: 10px; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1rem; min-height: 46px;
-        }
-        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 0.7rem; border-radius: 10px; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.85rem; min-height: 44px;
-        }
-
-        .thank-you-msg { display: none; background: rgba(0, 230, 118, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green); padding: 0.8rem 1rem; border-radius: 12px; text-align: center; font-size: 0.95rem; font-weight: 700; }
-
-        .image-preview-box { display: none; align-items: center; gap: 0.6rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.5rem; }
-        .image-preview-box.show { display: flex; }
-        .image-preview-box img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
-        .image-preview-box .meta { font-size: 0.75rem; color: var(--text-sub); }
-
-        .chat-messages { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.8rem; border-radius: 12px; background: rgba(0, 0, 0, 0.2); }
-        .message { display: flex; gap: 0.75rem; max-width: 90%; }
-        .message.bot { align-self: flex-start; }
-        .message.user { align-self: flex-end; flex-direction: row-reverse; }
-        .message-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; }
-        .message.bot .message-avatar { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
-        .message-content { background: rgba(255, 255, 255, 0.05); padding: 0.6rem 0.9rem; border-radius: 12px; font-size: 0.85rem; line-height: 1.4; white-space: pre-line; }
-        .message.user .message-content { background: rgba(0, 210, 255, 0.15); }
-        .message-content .disclaimer { display: block; margin-top: 0.4rem; font-size: 0.72rem; color: var(--text-sub); }
-        .quick-prompts { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; }
-        .quick-prompts::-webkit-scrollbar { height: 4px; }
-        .quick-prompts::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
-        .quick-prompt-btn {
-            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
-            color: var(--text-main); border-radius: 20px; padding: 0.45rem 0.9rem; font-size: 0.78rem;
-            white-space: nowrap; cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;
-        }
-        .quick-prompt-btn:hover { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-color: transparent; }
-        .chat-input-area { display: flex; gap: 0.5rem; }
-        .chat-input { flex: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.7rem 1rem; border-radius: 10px; color: #fff; outline: none; font-size: 1rem; min-height: 44px; }
-        .send-btn { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border: none; width: 44px; height: 44px; border-radius: 10px; color: #fff; cursor: pointer; flex-shrink: 0; }
-
-        .map-responsive-wrapper { position: relative; width: 100%; height: 350px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); }
-        @media (min-width: 993px) { .map-responsive-wrapper { height: 100%; min-height: 500px; } }
-        #leafletMap { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.2); touch-action: none; }
-
-        .map-fallback { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 0.7rem; text-align: center; padding: 1.2rem; background: rgba(13, 17, 23, 0.97); }
-        .map-fallback p { font-size: 0.85rem; color: var(--text-sub); line-height: 1.5; }
-        .map-fallback .manual-coords { display: flex; gap: 0.5rem; width: 100%; max-width: 320px; }
-
-        .map-controls { display: flex; flex-direction: column; gap: 0.6rem; }
-
-        .location-status { border-radius: 10px; padding: 0.6rem 1rem; font-size: 0.82rem; text-align: center; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: var(--text-sub); }
-        .location-status.src-gps { color: var(--accent-green); border-color: rgba(0,230,118,0.4); }
-        .location-status.src-manual { color: var(--accent-blue); border-color: rgba(0,210,255,0.4); }
-        .location-status.src-error { color: #ffb4ad; border-color: #f44336; background: rgba(244,67,54,0.08); }
-        .location-status.src-pending { color: #ffeb3b; border-color: rgba(255,235,59,0.4); }
-        .location-retry-row { display: none; gap: 0.5rem; }
-        .location-retry-row.show { display: grid; grid-template-columns: 1fr 1fr; }
-
-        .map-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-        .map-actions-row .btn-submit { font-size: 0.85rem; padding: 0.7rem; }
-
-        footer { text-align: center; padding: 2rem 1rem; background: rgba(13, 17, 23, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: auto; }
-        .vision-text { color: var(--accent-blue); font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; }
-        .credits-container { display: flex; flex-direction: column; gap: 0.8rem; align-items: center; }
-        .founder-badge { background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(0, 210, 255, 0.3)); border: 1px solid var(--accent-blue); color: #fff; padding: 0.5rem 1.2rem; border-radius: 20px; font-size: 0.95rem; font-weight: 700; }
-        .assistants-title { font-size: 0.85rem; color: var(--text-sub); margin-top: 0.3rem; }
-        .assistants-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-        .assistant-badge { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-main); padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.85rem; }
-        .copyright { margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-sub); }
-
-        header.logo-header { direction: ltr; justify-content: space-between; align-items: center; }
-        .hdr-logo { background: #fff; border-radius: 12px; padding: 0.3rem 0.8rem; display: flex; align-items: center; justify-content: center; }
-        .hdr-logo img { display: block; width: auto; object-fit: contain; }
-        .hdr-side img { height: 48px; }
-        .hdr-center { position: absolute; left: 50%; transform: translateX(-50%); padding: 0.2rem 0.8rem; }
-        .hdr-center img { height: 76px; }
-        header.logo-header { min-height: 96px; }
-        @media (max-width: 600px) { .hdr-side img { height: 32px; } .hdr-center img { height: 52px; } .hdr-logo { padding: 0.2rem 0.4rem; } header.logo-header { padding: 0.6rem 0.8rem; } }
+        .container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1.08fr 1fr; gap: 1.5rem; flex: 1; width: 100%; }
         .container > * { min-width: 0; }
+        @media (max-width: 992px) { .container { grid-template-columns: 1fr; margin: 1.2rem auto; } }
+        .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1.1rem; width: 100%; scroll-margin-top: 1rem; }
+        @media (max-width: 600px) { .card { padding: 1.1rem; } .hdr-side img { height: 30px; } .hdr-center img { height: 52px; } }
+        .card-header { border-bottom: 1px solid var(--line); padding-bottom: .7rem; }
+        .card-title, .how-to-video-label { display: flex; align-items: center; gap: .6rem; font-family: var(--display); font-size: 1.25rem; font-weight: 700; color: var(--pearl); }
+        .card-title span, .how-to-video-label span { font-family: var(--display); }
+        .card-title i, .how-to-video-label i { color: var(--gold); font-size: 1rem; }
+        .how-to-video-label { font-size: 1.05rem; margin-bottom: .6rem; }
+        .how-to-video-wrap { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+
+        .report-form { display: flex; flex-direction: column; gap: 1rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+        .form-group label { font-size: .84rem; color: var(--mist); }
+        .form-input, .form-select, .chat-input { background: var(--abyss); border: 1px solid rgba(147,176,181,.25); border-radius: 10px; color: var(--pearl); font-size: 1rem; min-height: 48px; padding: .65rem .9rem; width: 100%; outline: none; }
+        .form-input:focus, .form-select:focus, .chat-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,165,101,.18); }
+        .form-input.invalid, .form-select.invalid { border-color: #FF8A7D; }
+        .form-select option { background: var(--deep); }
+        input[type=file].form-input { font-size: .8rem; }
+        input[type=file]::file-selector-button { background: transparent; color: var(--gold-hi); border: 1px solid var(--line); border-radius: 8px; padding: .3rem .7rem; margin-inline-end: .6rem; cursor: pointer; }
+
+        .leak-scale-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+        @media (min-width: 600px) { .leak-scale-buttons { grid-template-columns: repeat(10, 1fr); } }
+        .scale-btn { background: var(--abyss); border: 1px solid rgba(147,176,181,.22); color: var(--pearl); border-radius: 6px; font-size: .76rem; min-height: 46px; cursor: pointer; }
+        .scale-btn:hover { border-color: var(--gold); }
+        .scale-btn.active { background: var(--gold); border-color: var(--gold); color: var(--abyss); font-weight: 700; }
+        .scale-indicator-box { padding: .65rem 1rem; border-radius: 10px; text-align: center; font-size: .88rem; color: var(--mist); border: 1px dashed var(--line); }
+        .lvl-10, .lvl-20 { background: #5FDB9A; color: #04181F; border-style: solid; }
+        .lvl-30, .lvl-40 { background: #B7D97A; color: #04181F; border-style: solid; }
+        .lvl-50, .lvl-60 { background: #F2D36B; color: #04181F; border-style: solid; }
+        .lvl-70, .lvl-80 { background: #F0A04B; color: #04181F; border-style: solid; }
+        .lvl-90, .lvl-100 { background: #C9352B; color: #fff; border-style: solid; }
+
+        .form-errors { display: none; background: rgba(255,110,95,.1); border: 1px solid #FF8A7D; border-radius: 10px; padding: .7rem 1rem; font-size: .84rem; color: #FFC1B9; }
+        .form-errors.show { display: block; } .form-errors ul { padding-inline-start: 1.2rem; }
+        .btn-submit, .btn-secondary { display: flex; align-items: center; justify-content: center; gap: .55rem; border-radius: 10px; min-height: 50px; padding: .75rem 1rem; font-weight: 700; cursor: pointer; }
+        .btn-submit { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--abyss); border: 0; font-size: 1rem; }
+        .btn-submit:hover:not(:disabled) { filter: brightness(1.07); } .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+        .btn-secondary { background: transparent; color: var(--gold-hi); border: 1px solid var(--line); font-size: .85rem; }
+        .thank-you-msg { display: none; background: rgba(95,219,154,.12); border: 1px solid var(--accent-green); color: var(--accent-green); padding: .9rem 1rem; border-radius: 10px; text-align: center; font-weight: 700; }
+        .image-preview-box { display: none; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: 10px; padding: .5rem; }
+        .image-preview-box.show { display: flex; } .image-preview-box img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+        .image-preview-box .meta { font-size: .75rem; color: var(--mist); overflow-wrap: anywhere; }
+
+        .chat-messages { height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: .8rem; background: var(--abyss); border-radius: 12px; padding: .9rem; border: 1px solid rgba(147,176,181,.14); }
+        .message { display: flex; gap: .6rem; max-width: 92%; }
+        .message.bot { align-self: flex-start; } .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        .message-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0; border: 1px solid var(--gold); color: var(--gold-hi); }
+        .message-content { background: var(--panel); border-radius: 12px; padding: .6rem .9rem; font-size: .87rem; white-space: pre-line; min-width: 0; overflow-wrap: anywhere; }
+        .message.user .message-content { background: #125260; }
+        .message-content .disclaimer { display: block; margin-top: .4rem; font-size: .72rem; color: var(--mist); }
+        .quick-prompts { display: flex; flex-wrap: wrap; gap: .45rem; }
+        .quick-prompt-btn { background: transparent; border: 1px solid var(--line); color: var(--pearl); border-radius: 999px; padding: .4rem .9rem; font-size: .78rem; cursor: pointer; }
+        .quick-prompt-btn:hover { border-color: var(--gold); background: rgba(200,165,101,.12); }
+        .chat-input-area { display: flex; gap: .5rem; } .chat-input { flex: 1; min-width: 0; }
+        .send-btn { width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 10px; background: var(--gold); color: var(--abyss); cursor: pointer; }
+
+        .map-responsive-wrapper { position: relative; width: 100%; height: 380px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+        @media (min-width: 993px) { .map-responsive-wrapper { height: auto; flex: 1; min-height: 520px; } }
+        #leafletMap { position: absolute; inset: 0; background: var(--abyss); touch-action: none; }
+        .map-fallback { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; gap: .7rem; text-align: center; padding: 1.2rem; background: var(--deep); }
+        .map-fallback p { font-size: .85rem; color: var(--mist); } .map-fallback .manual-coords { display: flex; gap: .5rem; width: 100%; max-width: 320px; }
+        .map-controls { display: flex; flex-direction: column; gap: .7rem; }
+        .location-status { border-radius: 10px; padding: .65rem 1rem; font-size: .83rem; text-align: center; border: 1px solid var(--line); color: var(--mist); }
+        .location-status.src-gps { color: var(--accent-green); border-color: rgba(95,219,154,.45); }
+        .location-status.src-manual { color: var(--aqua); border-color: rgba(98,210,196,.45); }
+        .location-status.src-error { color: #FFC1B9; border-color: #FF8A7D; } .location-status.src-pending { color: var(--gold-hi); border-color: var(--gold); }
+        .location-retry-row { display: none; gap: .5rem; } .location-retry-row.show { display: grid; grid-template-columns: 1fr 1fr; }
+        .map-actions-row { display: flex; gap: .6rem; }
+        .map-actions-row .btn-submit { flex: 1; background: transparent; color: var(--gold-hi); border: 1px solid var(--line); font-size: .85rem; }
+
+        footer { text-align: center; padding: 2.8rem 1rem 2rem; background: var(--deep); border-top: 1px solid var(--line); margin-top: auto; }
+        .vision-text { font-family: var(--display); color: var(--gold-hi); font-size: clamp(1.3rem, 3.5vw, 1.9rem); font-weight: 700; margin-bottom: 1.4rem; }
+        .credits-container { display: flex; flex-direction: column; gap: .7rem; align-items: center; }
+        .founder-badge { font-size: 1rem; font-weight: 700; }
+        .assistants-title { font-size: .82rem; color: var(--gold); }
+        .assistants-list { display: flex; justify-content: center; flex-wrap: wrap; gap: .3rem 1.4rem; }
+        .assistant-badge { font-size: .86rem; color: var(--mist); }
+        .copyright { margin-top: 1.8rem; font-size: .78rem; color: var(--mist); }
         .app-hidden { display: none !important; }
-        .auth-resend-note { font-size: 0.72rem; color: var(--text-sub); text-align: center; }
+        .auth-resend-note { font-size: .72rem; color: var(--mist); text-align: center; }
     </style>
 
     <style id="intro-styles">
@@ -396,10 +328,19 @@
         <a class="hdr-logo hdr-side" href="#" tabindex="-1"><img src="assets/logo-nwc.png" alt="شركة المياه الوطنية"></a>
     </header>
 
+    <section class="hero">
+        <svg class="ripples" viewBox="0 0 520 520" aria-hidden="true"><circle cx="260" cy="260" r="255"/><circle cx="260" cy="260" r="255"/><circle cx="260" cy="260" r="255"/><circle cx="260" cy="260" r="255"/><path class="drop" d="M260 232c11 15 18 24 18 34a18 18 0 1 1-36 0c0-10 7-19 18-34z"/></svg>
+        <div class="hero-inner">
+            <h1>كل قطرة تستحق الحماية</h1>
+            <p>أبلغ عن تسرب المياه، وحدد موقعه على الخريطة، واسأل «نبض» عما تفعله الآن.</p>
+            <a href="#reportCard">ابدأ البلاغ</a>
+        </div>
+    </section>
+
     <div class="container">
 
         <!-- Left Panel: Report Form + Nabad -->
-        <div class="card">
+        <div class="card" id="reportCard">
             <div>
                 <div class="how-to-video-label"><i class="fa-solid fa-circle-play"></i><span>شاهد: كيف ترسل بلاغك بشكل صحيح</span></div>
                 <div class="how-to-video-wrap">
@@ -1206,7 +1147,7 @@
 (function(){
   var lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ar';
   if(lang!=='en')return;
-  var D={"\"نَبْضْ\"": "\"Nabd\"", "أدخل بريدك الإلكتروني لتصلك رمز تحقق مكوّن من 6 أرقام قبل الوصول للمنصة.": "Enter your email to receive a 6-digit verification code before accessing the platform.", "أهلاً بك! أنا": "Welcome! I'm", "إرسال البلاغ وتحليله فوريًا": "Submit & analyze report instantly", "إرسال رمز التحقق": "Send verification code", "إعادة الإرسال": "Resend", "إعادة المحاولة بدقة عالية": "Retry with high accuracy", "اختر مكان التسريب...": "Choose the leak location...", "ادخل اسمك هنا...": "Enter your name...", "استخدم موقعي الحالي (GPS)": "Use my current location (GPS)", "اضغط على الخريطة أو اسحب العلامة لتصحيح الموقع يدويًا.": "Tap the map or drag the marker to correct the location manually.", "افتح في خرائط Apple": "Open in Apple Maps", "افتح في خرائط Google": "Open in Google Maps", "الأنابيب والشبكة الخارجية": "Pipes & external network", "الاسم الكامل:": "Full name:", "البريد الإلكتروني:": "Email:", "الخزان العلوي أو السفلي": "Upper or lower tank", "المحادثة التفاعلية مع ( نَبْضْ )": "Interactive chat with (Nabd)", "المساعدين:": "Assistants:", "المطبخ أو دورات المياه": "Kitchen or bathrooms", "المنطقة / المدينة:": "Region / City:", "تحدث مع 'نَبْضْ' عن أي شيء تخص المياه...": "Talk to 'Nabd' about anything water-related...", "تحديد الموقع يدويًا": "Set location manually", "تحديد درجة التسرب (من 10% إلى 100%):": "Leak severity (10% to 100%):", "تحقق ودخول": "Verify & sign in", "تسجيل الدخول إلى مرصاد": "Sign in to Mersad", "تسريب أسفل المبنى / القبو": "Leak under building / basement", "تعذّر تحميل الخريطة التفاعلية (تحقق من اتصال الإنترنت).": "Couldn't load the interactive map (check your internet connection).", "تواصل معنا المباشر:": "Contact us directly:", "حافظ على صورة المملكة في 2030 🇸🇦": "Keep the Kingdom's image in 2030 🇸🇦", "خالد محمد الغامدي": "Khalid Mohammed Al-Ghamdi", "خروج": "Sign out", "خريطة التتبع الميداني": "Field tracking map", "خط الطول Lng": "Longitude Lng", "خط العرض Lat": "Latitude Lat", "رفع صورة تسريب المياه:": "Upload a photo of the leak:", "رمز التحقق (6 أرقام):": "Verification code (6 digits):", "زهير عبد الله الغامدي": "Zuhair Abdullah Al-Ghamdi", "شاهد: كيف ترسل بلاغك بشكل صحيح": "Watch: how to submit your report correctly", "شكرًا لمساهمتك لرؤية وطنك بشكل جميل ❤️🌹": "Thank you for helping your country look beautiful ❤️🌹", "صاحب الفكرة والمصمم : حسن مرتضى الراشد": "Idea owner & designer: Hassan Murtadha Al-Rashed", "عبد الملك محمد الزهراني": "Abdulmalik Mohammed Al-Zahrani", "عدّاد المياه الرئيسي": "Main water meter", "قصي يحيى الفيفي": "Qusai Yahya Al-Faifi", "للابتكار والأمن التقني": "for Innovation & Cybersecurity", "لم يتم تحديد الموقع بعد — استخدم GPS أو اضغط على الخريطة": "Location not set yet — use GPS or tap the map", "لم يتم تحديد درجة التسرب بعد": "Leak severity not set yet", "لم يصلك الرمز؟": "Didn't get the code?", "مثال: الرياض، الدمام، مكة...": "e.g. Riyadh, Dammam, Makkah...", "محاولة بدقة تقريبية": "Try approximate accuracy", "مراد صالح الصالح": "Murad Saleh Al-Saleh", "مرصاد | MERSAD": "Mersad | MERSAD", "مرصاد | MERSAD - منصة الكشف الذكي عن تسريبات المياه": "Mersad | MERSAD - Smart Water Leak Detection Platform", "مسابقة SAIF": "SAIF Competition", "مساعد مرصاد لتسريبات المياه. أساعدك في إكمال بلاغك بدقة — اسألني عن أي شيء يخص التسريب، أو اكتب \"ملخص البلاغ\" في أي وقت لمراجعة بياناتك قبل الإرسال.": "Mersad's water-leak assistant. I help you complete your report accurately — ask me anything about the leak, or type \"report summary\" anytime to review your data before submitting.", "مكان تسريب المياه بالتحديد:": "Exact leak location:", "منصة مرصاد (MERSAD) © 2026 - مسابقة SAIF للابتكار والأمن التقني": "Mersad Platform (MERSAD) © 2026 - SAIF Competition for Innovation & Cybersecurity", "نموذج الإبلاغ عن تسريب المياه": "Water leak report form", "يمكنك تحديد موقع التسريب يدويًا بإدخال الإحداثيات:": "You can set the leak location manually by entering coordinates:", "🆘 إرشادات أولية": "🆘 First-aid guidance", "🏠 تسرب من السقف": "🏠 Ceiling leak", "💰 فاتورة مرتفعة": "💰 High bill", "🚿 تسرب في الحمام": "🚿 Bathroom leak", "🧪 تغير لون المياه": "🧪 Water discoloration"};
+  var D={"كل قطرة تستحق الحماية": "Every drop is worth protecting", "أبلغ عن تسرب المياه، وحدد موقعه على الخريطة، واسأل «نبض» عما تفعله الآن.": "Report a water leak, pin it on the map, and ask Nabd what to do now.", "ابدأ البلاغ": "Start a report", "\"نَبْضْ\"": "\"Nabd\"", "أدخل بريدك الإلكتروني لتصلك رمز تحقق مكوّن من 6 أرقام قبل الوصول للمنصة.": "Enter your email to receive a 6-digit verification code before accessing the platform.", "أهلاً بك! أنا": "Welcome! I'm", "إرسال البلاغ وتحليله فوريًا": "Submit & analyze report instantly", "إرسال رمز التحقق": "Send verification code", "إعادة الإرسال": "Resend", "إعادة المحاولة بدقة عالية": "Retry with high accuracy", "اختر مكان التسريب...": "Choose the leak location...", "ادخل اسمك هنا...": "Enter your name...", "استخدم موقعي الحالي (GPS)": "Use my current location (GPS)", "اضغط على الخريطة أو اسحب العلامة لتصحيح الموقع يدويًا.": "Tap the map or drag the marker to correct the location manually.", "افتح في خرائط Apple": "Open in Apple Maps", "افتح في خرائط Google": "Open in Google Maps", "الأنابيب والشبكة الخارجية": "Pipes & external network", "الاسم الكامل:": "Full name:", "البريد الإلكتروني:": "Email:", "الخزان العلوي أو السفلي": "Upper or lower tank", "المحادثة التفاعلية مع ( نَبْضْ )": "Interactive chat with (Nabd)", "المساعدين:": "Assistants:", "المطبخ أو دورات المياه": "Kitchen or bathrooms", "المنطقة / المدينة:": "Region / City:", "تحدث مع 'نَبْضْ' عن أي شيء تخص المياه...": "Talk to 'Nabd' about anything water-related...", "تحديد الموقع يدويًا": "Set location manually", "تحديد درجة التسرب (من 10% إلى 100%):": "Leak severity (10% to 100%):", "تحقق ودخول": "Verify & sign in", "تسجيل الدخول إلى مرصاد": "Sign in to Mersad", "تسريب أسفل المبنى / القبو": "Leak under building / basement", "تعذّر تحميل الخريطة التفاعلية (تحقق من اتصال الإنترنت).": "Couldn't load the interactive map (check your internet connection).", "تواصل معنا المباشر:": "Contact us directly:", "حافظ على صورة المملكة في 2030 🇸🇦": "Keep the Kingdom's image in 2030 🇸🇦", "خالد محمد الغامدي": "Khalid Mohammed Al-Ghamdi", "خروج": "Sign out", "خريطة التتبع الميداني": "Field tracking map", "خط الطول Lng": "Longitude Lng", "خط العرض Lat": "Latitude Lat", "رفع صورة تسريب المياه:": "Upload a photo of the leak:", "رمز التحقق (6 أرقام):": "Verification code (6 digits):", "زهير عبد الله الغامدي": "Zuhair Abdullah Al-Ghamdi", "شاهد: كيف ترسل بلاغك بشكل صحيح": "Watch: how to submit your report correctly", "شكرًا لمساهمتك لرؤية وطنك بشكل جميل ❤️🌹": "Thank you for helping your country look beautiful ❤️🌹", "صاحب الفكرة والمصمم : حسن مرتضى الراشد": "Idea owner & designer: Hassan Murtadha Al-Rashed", "عبد الملك محمد الزهراني": "Abdulmalik Mohammed Al-Zahrani", "عدّاد المياه الرئيسي": "Main water meter", "قصي يحيى الفيفي": "Qusai Yahya Al-Faifi", "للابتكار والأمن التقني": "for Innovation & Cybersecurity", "لم يتم تحديد الموقع بعد — استخدم GPS أو اضغط على الخريطة": "Location not set yet — use GPS or tap the map", "لم يتم تحديد درجة التسرب بعد": "Leak severity not set yet", "لم يصلك الرمز؟": "Didn't get the code?", "مثال: الرياض، الدمام، مكة...": "e.g. Riyadh, Dammam, Makkah...", "محاولة بدقة تقريبية": "Try approximate accuracy", "مراد صالح الصالح": "Murad Saleh Al-Saleh", "مرصاد | MERSAD": "Mersad | MERSAD", "مرصاد | MERSAD - منصة الكشف الذكي عن تسريبات المياه": "Mersad | MERSAD - Smart Water Leak Detection Platform", "مسابقة SAIF": "SAIF Competition", "مساعد مرصاد لتسريبات المياه. أساعدك في إكمال بلاغك بدقة — اسألني عن أي شيء يخص التسريب، أو اكتب \"ملخص البلاغ\" في أي وقت لمراجعة بياناتك قبل الإرسال.": "Mersad's water-leak assistant. I help you complete your report accurately — ask me anything about the leak, or type \"report summary\" anytime to review your data before submitting.", "مكان تسريب المياه بالتحديد:": "Exact leak location:", "منصة مرصاد (MERSAD) © 2026 - مسابقة SAIF للابتكار والأمن التقني": "Mersad Platform (MERSAD) © 2026 - SAIF Competition for Innovation & Cybersecurity", "نموذج الإبلاغ عن تسريب المياه": "Water leak report form", "يمكنك تحديد موقع التسريب يدويًا بإدخال الإحداثيات:": "You can set the leak location manually by entering coordinates:", "🆘 إرشادات أولية": "🆘 First-aid guidance", "🏠 تسرب من السقف": "🏠 Ceiling leak", "💰 فاتورة مرتفعة": "💰 High bill", "🚿 تسرب في الحمام": "🚿 Bathroom leak", "🧪 تغير لون المياه": "🧪 Water discoloration"};
   document.documentElement.lang='en';document.documentElement.dir='ltr';
   function tr(root){
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
